@@ -1,0 +1,3849 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Clairière du Sorcier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --encre: #0b120d;
+      --panneau: #131d16;
+      --bordure: #28382b;
+      --texte: #d9e7d6;
+      --texte-discret: #7f9681;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--encre);
+      background-image: radial-gradient(circle at 50% 35%, #121e15 0%, var(--encre) 75%);
+      color: var(--texte);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      padding: 10px 8px 12px;
+      gap: 8px;
+    }
+
+    header {
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    h1 {
+      font-family: 'Silkscreen', ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace;
+      font-size: clamp(0.95rem, 2.4vw, 1.35rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--texte);
+      text-transform: uppercase;
+      text-shadow: 0 2px 0 #000;
+    }
+
+    .stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #game {
+      box-sizing: content-box;
+      display: block;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+      border: 2px solid var(--bordure);
+      outline: 1px solid #000;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), 0 3px 0 #050906;
+      background-color: #0b120d;
+      touch-action: none;
+      cursor: none;
+    }
+
+    #game.ui-cursor {
+      cursor: pointer;
+    }
+
+    .controls-bar {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 8px;
+      max-width: 100%;
+      padding: 0 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panneau);
+      border: 1px solid var(--bordure);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      color: var(--texte-discret);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .pill kbd {
+      font-family: 'Silkscreen', ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace;
+      font-size: 0.68rem;
+      color: var(--texte);
+      letter-spacing: 0.02em;
+    }
+
+    @media (max-width: 520px), (max-height: 460px) {
+      .page {
+        padding: 6px 4px 6px;
+        gap: 4px;
+      }
+      .pill {
+        padding: 2px 6px;
+        font-size: 0.64rem;
+        gap: 4px;
+      }
+      .pill kbd {
+        font-size: 0.60rem;
+      }
+    }
+
+    /* Panneau Salon 1V1 En Ligne */
+    .pvp-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 13, 9, 0.82);
+      z-index: 20;
+      padding: 16px;
+    }
+    .pvp-modal.open {
+      display: flex;
+    }
+    .pvp-card {
+      width: min(360px, 100%);
+      background: var(--panneau);
+      border: 2px solid var(--bordure);
+      border-radius: 8px;
+      padding: 18px 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pvp-card h2 {
+      font-family: 'Silkscreen', ui-monospace, monospace;
+      font-size: 1rem;
+      color: #ffd56a;
+      letter-spacing: 0.04em;
+    }
+    .pvp-sub {
+      font-size: 0.78rem;
+      color: var(--texte-discret);
+    }
+    .pvp-code-box {
+      font-family: 'Silkscreen', ui-monospace, monospace;
+      font-size: 1.8rem;
+      letter-spacing: 0.22em;
+      color: #ffffff;
+      background: #0b120d;
+      border: 1px solid #48604d;
+      border-radius: 6px;
+      padding: 10px 8px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .pvp-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .pvp-input {
+      width: 120px;
+      font-family: 'Silkscreen', ui-monospace, monospace;
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: #0b120d;
+      color: var(--texte);
+      border: 1px solid #48604d;
+      border-radius: 5px;
+      padding: 7px 8px;
+      outline: none;
+    }
+    .pvp-input:focus {
+      border-color: #ffd56a;
+    }
+    .pvp-btn {
+      font-family: 'Silkscreen', ui-monospace, monospace;
+      font-size: 0.74rem;
+      padding: 8px 12px;
+      border-radius: 5px;
+      border: 1px solid #5fbd5c;
+      background: #1d3522;
+      color: #eef3ec;
+      cursor: pointer;
+    }
+    .pvp-btn:hover { background: #28492f; }
+    .pvp-btn.accent { border-color: #ff6b7a; background: #3b1721; color: #ffd56a; }
+    .pvp-btn.accent:hover { background: #52202d; }
+    .pvp-btn.ghost { border-color: var(--bordure); background: #0f1712; color: var(--texte-discret); }
+    .pvp-btn.ghost:hover { color: var(--texte); }
+    .pvp-status {
+      font-size: 0.76rem;
+      min-height: 1.1em;
+      color: #8fdcff;
+    }
+    .pvp-divider {
+      font-size: 0.7rem;
+      color: var(--texte-discret);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>Clairière du Sorcier</h1>
+    </header>
+
+    <div class="stage" id="stage">
+      <canvas id="game" width="320" height="180"></canvas>
+    </div>
+
+    <footer class="controls-bar" aria-label="Rappel des touches">
+      <span class="pill"><kbd>ZQSD / WASD / ↑↓←→</kbd> Déplacer</span>
+      <span class="pill"><kbd>ESPACE / CLIC DROIT</kbd> Dash</span>
+      <span class="pill"><kbd>CLIC</kbd> Lancer</span>
+      <span class="pill"><kbd>1–8 / MOLETTE</kbd> 8 Sorts</span>
+      <span class="pill"><kbd>2× CLIC / SHIFT+1–8</kbd> Fusions</span>
+      <span class="pill"><kbd>G</kbd> Grimoire</span>
+      <span class="pill"><kbd>M</kbd> Son</span>
+    </footer>
+  </main>
+
+  <div class="pvp-modal" id="pvpModal" role="dialog" aria-modal="true" aria-label="Salon 1V1 En Ligne">
+    <div class="pvp-card">
+      <h2>DUEL 1V1 EN LIGNE</h2>
+      <p class="pvp-sub">Affronte ton pote en temps réel dans la plaine !</p>
+
+      <div id="pvpCreateView">
+        <button class="pvp-btn accent" id="pvpCreateBtn" type="button">CRÉER UN CODE DE SALON</button>
+      </div>
+
+      <div id="pvpWaitView" style="display:none; flex-direction:column; gap:8px;">
+        <div class="pvp-sub">Donne ce code à ton pote :</div>
+        <div class="pvp-code-box" id="pvpCodeDisplay">----</div>
+        <div class="pvp-row">
+          <button class="pvp-btn" id="pvpCopyBtn" type="button">COPIER LE LIEN</button>
+        </div>
+      </div>
+
+      <div class="pvp-divider">— OU REJOINDRE —</div>
+
+      <div class="pvp-row">
+        <input class="pvp-input" id="pvpCodeInput" type="text" maxlength="6" placeholder="CODE" autocomplete="off" />
+        <button class="pvp-btn" id="pvpJoinBtn" type="button">REJOINDRE</button>
+      </div>
+
+      <div class="pvp-status" id="pvpStatus"></div>
+
+      <div class="pvp-row">
+        <button class="pvp-btn ghost" id="pvpAiBtn" type="button">JOUER CONTRE L'IA</button>
+        <button class="pvp-btn ghost" id="pvpCloseBtn" type="button">RETOUR</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTES & CONFIGURATION
+      // =========================================================================
+      const VIEW_W = 320;
+      const VIEW_H = 180;
+      const WORLD_W = 1280;
+      const WORLD_H = 900;
+      const BORDER = 46;
+      const WORLD_SEED = 0x50AC139 ^ 0x9E3779B9;
+      const RECORD_KEY = 'clairiere_sorcier_records_v1';
+      const FUSION_KEY = 'clairiere_sorcier_fusions_v1';
+
+      const canvas = document.getElementById('game');
+      const stage = document.getElementById('stage');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      ctx.imageSmoothingEnabled = false;
+
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let prefersReducedMotion = reducedMotionQuery.matches;
+      if (reducedMotionQuery.addEventListener) {
+        reducedMotionQuery.addEventListener('change', (e) => { prefersReducedMotion = e.matches; });
+      }
+
+      function updateCanvasScale() {
+        const availW = Math.max(80, stage.clientWidth - 6);
+        const availH = Math.max(60, stage.clientHeight - 6);
+        let s = Math.min(availW / VIEW_W, availH / VIEW_H);
+        if (s >= 2) s = Math.floor(s);
+        canvas.style.width = (VIEW_W * s) + 'px';
+        canvas.style.height = (VIEW_H * s) + 'px';
+        ctx.imageSmoothingEnabled = false;
+      }
+      window.addEventListener('resize', updateCanvasScale);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(updateCanvasScale).observe(stage);
+      }
+      updateCanvasScale();
+
+      // =========================================================================
+      // 2. AUDIO PROCÉDURAL 8-BIT (WEB AUDIO API)
+      // =========================================================================
+      const SFX = (() => {
+        let actx = null;
+        let noiseBuf = null;
+        let muted = false;
+
+        function ensureContext() {
+          if (muted) return null;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!actx) {
+            try { actx = new AudioCtx(); } catch (_) { return null; }
+          }
+          if (actx.state === 'suspended') actx.resume().catch(() => {});
+          if (!noiseBuf && actx) {
+            const len = Math.floor(actx.sampleRate * 0.5);
+            noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+            const data = noiseBuf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          }
+          return actx;
+        }
+
+        function tone(type, f0, f1, dur, vol = 0.08, delay = 0) {
+          const c = ensureContext();
+          if (!c) return;
+          const t0 = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(Math.max(20, f0), t0);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+          gain.gain.setValueAtTime(vol, t0);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.01);
+        }
+
+        function noise(dur, freq, q, vol = 0.08, delay = 0, filterType = 'bandpass') {
+          const c = ensureContext();
+          if (!c || !noiseBuf) return;
+          const t0 = c.currentTime + delay;
+          const src = c.createBufferSource();
+          src.buffer = noiseBuf;
+          const filter = c.createBiquadFilter();
+          filter.type = filterType;
+          filter.frequency.setValueAtTime(freq, t0);
+          filter.Q.setValueAtTime(q, t0);
+          const gain = c.createGain();
+          gain.gain.setValueAtTime(vol, t0);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(c.destination);
+          src.start(t0);
+          src.stop(t0 + dur + 0.01);
+        }
+
+        return {
+          unlock() { ensureContext(); },
+          isMuted() { return muted; },
+          toggleMute() { muted = !muted; },
+          dash() {
+            noise(0.12, 1600, 1.3, 0.075);
+            tone('sine', 320, 880, 0.11, 0.07);
+            tone('triangle', 540, 220, 0.10, 0.04, 0.04);
+          },
+          pickup(isEther) {
+            if (isEther) {
+              tone('triangle', 520, 1040, 0.09, 0.07, 0);
+              tone('triangle', 780, 1560, 0.14, 0.07, 0.07);
+            } else {
+              tone('sine', 440, 660, 0.08, 0.07, 0);
+              tone('sine', 660, 880, 0.10, 0.07, 0.06);
+            }
+          },
+          discovery() {
+            tone('triangle', 523, 659, 0.08, 0.07, 0);
+            tone('triangle', 659, 784, 0.08, 0.07, 0.07);
+            tone('triangle', 784, 1046, 0.16, 0.08, 0.14);
+          },
+          bossSpawn() {
+            tone('sawtooth', 140, 48, 0.45, 0.11, 0);
+            tone('square', 92, 55, 0.42, 0.07, 0.12);
+            noise(0.35, 320, 1.0, 0.09, 0, 'lowpass');
+          },
+          bossDie() {
+            tone('triangle', 392, 523, 0.10, 0.08, 0);
+            tone('triangle', 523, 659, 0.10, 0.08, 0.09);
+            tone('triangle', 659, 784, 0.12, 0.08, 0.18);
+            tone('triangle', 784, 1046, 0.25, 0.09, 0.28);
+          },
+          arrowShoot() {
+            noise(0.06, 2200, 1.8, 0.04);
+            tone('triangle', 520, 260, 0.06, 0.035);
+          },
+          fusionToggle(count) {
+            const base = 360 + count * 110;
+            tone('triangle', base, base * 1.45, 0.09, 0.06);
+            if (count >= 2) tone('sine', base * 1.5, base * 2.0, 0.11, 0.05, 0.04);
+          },
+          cast(cfg) {
+            if (cfg.count >= 5) {
+              tone('sawtooth', 180, 620, 0.24, 0.08);
+              tone('triangle', 420, 1280, 0.26, 0.06, 0.04);
+              noise(0.20, 900, 1.0, 0.08);
+              return;
+            }
+            if (cfg.hasBlackHole) {
+              tone('sine', 190, 52, 0.28, 0.10);
+              tone('triangle', 310, 82, 0.24, 0.055, 0.02);
+            }
+            if (cfg.hasAntigrav) tone('sine', 220, 740, 0.18, 0.065);
+            if (cfg.hasLightning) {
+              tone('sawtooth', 1400, 260, 0.11, 0.05);
+              noise(0.08, 2400, 1.0, 0.05, 0, 'highpass');
+            }
+            if (cfg.hasFire) {
+              noise(0.11, 650, 1.4, 0.065);
+              tone('triangle', 280, 110, 0.12, 0.06);
+            }
+            if (cfg.hasIce) {
+              tone('square', 920, 1380, 0.06, 0.035);
+              tone('triangle', 1240, 820, 0.09, 0.045, 0.03);
+            }
+            if (cfg.hasWater) tone('sine', 240, 560, 0.09, 0.06);
+            if (cfg.hasEarth) {
+              tone('triangle', 140, 52, 0.16, 0.09);
+              noise(0.12, 260, 1.2, 0.075, 0, 'lowpass');
+            }
+            if (cfg.hasWind) {
+              noise(0.13, 1900, 1.6, 0.065);
+              tone('sine', 420, 960, 0.11, 0.05);
+            }
+          },
+          tombRumble() {
+            noise(0.24, 180, 1.5, 0.06, 0, 'lowpass');
+            tone('triangle', 85, 58, 0.22, 0.05);
+          },
+          hit() { tone('square', 320, 150, 0.05, 0.045); },
+          synergy() {
+            tone('triangle', 640, 1280, 0.10, 0.07);
+            noise(0.12, 1800, 1.2, 0.06);
+          },
+          chainZap() {
+            tone('sawtooth', 1650, 420, 0.08, 0.045);
+            noise(0.06, 2800, 1.4, 0.045, 0, 'highpass');
+          },
+          antigravSlam() {
+            tone('sine', 160, 42, 0.16, 0.10);
+            noise(0.14, 340, 1.2, 0.08, 0, 'lowpass');
+          },
+          implosion(mega = false) {
+            tone('sine', mega ? 340 : 280, 32, mega ? 0.48 : 0.34, mega ? 0.15 : 0.13);
+            tone('sawtooth', mega ? 210 : 140, 28, mega ? 0.42 : 0.28, 0.08);
+            noise(mega ? 0.38 : 0.26, 520, 0.9, 0.11, 0.02, 'lowpass');
+            tone('square', 980, 220, 0.15, 0.055, 0.02);
+            if (mega) tone('triangle', 1480, 320, 0.22, 0.06, 0.06);
+          },
+          skelDeath() {
+            noise(0.08, 1200, 2.0, 0.07);
+            tone('square', 220, 95, 0.08, 0.05);
+            tone('square', 160, 70, 0.07, 0.045, 0.045);
+          },
+          playerHurt() {
+            tone('sawtooth', 240, 75, 0.18, 0.09);
+            noise(0.12, 420, 1.2, 0.07);
+          },
+          playerDeath() {
+            tone('sawtooth', 320, 240, 0.14, 0.08, 0);
+            tone('sawtooth', 230, 160, 0.16, 0.08, 0.13);
+            tone('sawtooth', 150, 58, 0.32, 0.09, 0.27);
+          }
+        };
+      })();
+
+      // =========================================================================
+      // 3. RECORDS LOCAUX & GRIMOIRE DES FUSIONS
+      // =========================================================================
+      const records = { bestTime: 0, bestKills: 0 };
+      let isNewRecord = false;
+      const discoveredFusions = new Set();
+
+      function loadStorage() {
+        try {
+          const raw = window.localStorage.getItem(RECORD_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p.bestTime === 'number') records.bestTime = Math.max(0, p.bestTime);
+            if (p && typeof p.bestKills === 'number') records.bestKills = Math.max(0, p.bestKills);
+          }
+        } catch (_) {}
+        try {
+          const rawF = window.localStorage.getItem(FUSION_KEY);
+          if (rawF) {
+            const arr = JSON.parse(rawF);
+            if (Array.isArray(arr)) arr.forEach((k) => { if (typeof k === 'string') discoveredFusions.add(k); });
+          }
+        } catch (_) {}
+      }
+
+      function saveRecordsIfBeaten(timeSec, killCount) {
+        let beaten = false;
+        if (Math.floor(timeSec) > Math.floor(records.bestTime)) { records.bestTime = Math.floor(timeSec); beaten = true; }
+        if (killCount > records.bestKills) { records.bestKills = killCount; beaten = true; }
+        if (beaten) {
+          try { window.localStorage.setItem(RECORD_KEY, JSON.stringify(records)); } catch (_) {}
+        }
+        return beaten;
+      }
+
+      function saveDiscoveredFusions() {
+        try { window.localStorage.setItem(FUSION_KEY, JSON.stringify(Array.from(discoveredFusions))); } catch (_) {}
+      }
+
+      loadStorage();
+
+      // =========================================================================
+      // 4. PRNG & UTILITAIRES PIXEL ART
+      // =========================================================================
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function() {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function clamp(v, min, max) { return v < min ? min : (v > max ? max : v); }
+      function randRange(min, max) { return min + Math.random() * (max - min); }
+
+      function fillPixelEllipse(targetCtx, cx, cy, rx, ry, color) {
+        cx = Math.round(cx);
+        cy = Math.round(cy);
+        rx = Math.max(1, Math.round(rx));
+        ry = Math.max(1, Math.round(ry));
+        targetCtx.fillStyle = color;
+        for (let dy = -ry; dy <= ry; dy++) {
+          const k = 1 - (dy * dy) / (ry * ry);
+          if (k > 0) {
+            const halfW = Math.floor(rx * Math.sqrt(k));
+            targetCtx.fillRect(cx - halfW, cy + dy, halfW * 2 + 1, 1);
+          }
+        }
+      }
+
+      function strokePixelCircle(targetCtx, cx, cy, r, color) {
+        cx = Math.round(cx);
+        cy = Math.round(cy);
+        r = Math.max(1, Math.round(r));
+        targetCtx.fillStyle = color;
+        let x = r, y = 0, err = 1 - x;
+        while (x >= y) {
+          targetCtx.fillRect(cx + x, cy + y, 1, 1);
+          targetCtx.fillRect(cx + y, cy + x, 1, 1);
+          targetCtx.fillRect(cx - y, cy + x, 1, 1);
+          targetCtx.fillRect(cx - x, cy + y, 1, 1);
+          targetCtx.fillRect(cx - x, cy - y, 1, 1);
+          targetCtx.fillRect(cx - y, cy - x, 1, 1);
+          targetCtx.fillRect(cx + y, cy - x, 1, 1);
+          targetCtx.fillRect(cx + x, cy - y, 1, 1);
+          y++;
+          if (err < 0) err += 2 * y + 1;
+          else { x--; err += 2 * (y - x) + 1; }
+        }
+      }
+
+      function drawPixelLine(targetCtx, x0, y0, x1, y1, color, size = 1) {
+        x0 = Math.round(x0); y0 = Math.round(y0);
+        x1 = Math.round(x1); y1 = Math.round(y1);
+        const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+        const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+        let err = dx - dy;
+        targetCtx.fillStyle = color;
+        while (true) {
+          targetCtx.fillRect(x0, y0, size, size);
+          if (x0 === x1 && y0 === y1) break;
+          const e2 = 2 * err;
+          if (e2 > -dy) { err -= dy; x0 += sx; }
+          if (e2 < dx) { err += dx; y0 += sy; }
+        }
+      }
+
+      // =========================================================================
+      // 5. PIXEL ART — CUISSON HORS ÉCRAN
+      // =========================================================================
+      function bakeSprite(rows, palette, flipX = false) {
+        const h = rows.length;
+        const w = rows[0].length;
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const g = off.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        for (let y = 0; y < h; y++) {
+          const row = rows[y];
+          for (let x = 0; x < w; x++) {
+            const ch = row[x];
+            if (ch === '.') continue;
+            const col = palette[ch];
+            if (!col) continue;
+            g.fillStyle = col;
+            g.fillRect(flipX ? (w - 1 - x) : x, y, 1, 1);
+          }
+        }
+        return off;
+      }
+
+      function bakeTinted(baseCanvas, color, alpha) {
+        const off = document.createElement('canvas');
+        off.width = baseCanvas.width;
+        off.height = baseCanvas.height;
+        const g = off.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        g.drawImage(baseCanvas, 0, 0);
+        g.globalCompositeOperation = 'source-atop';
+        g.globalAlpha = alpha;
+        g.fillStyle = color;
+        g.fillRect(0, 0, off.width, off.height);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = 'source-over';
+        return off;
+      }
+
+      function bakeEnemyVariants(baseSprite) {
+        return {
+          base: baseSprite,
+          white: bakeTinted(baseSprite, '#ffffff', 0.85),
+          ice: bakeTinted(baseSprite, '#7ec8f5', 0.55),
+          burn: bakeTinted(baseSprite, '#ff8a3c', 0.40),
+          grav: bakeTinted(baseSprite, '#b46cff', 0.45)
+        };
+      }
+
+      const WIZARD_PALETTE = {
+        H: '#5b4bb8', h: '#3b3180', P: '#e8b887', E: '#1a1428',
+        B: '#eef3ec', R: '#4a3fa0', r: '#2f2873', S: '#8a6a3f', F: '#241c2e'
+      };
+      const WIZARD_BODY_TOP = [
+        '....HH......', '...HHHh.....', '..HHHHhh....', '.HHHHHHhh...',
+        'hhhhhhhhhh..', '..PPPEPE....', '..PBBBBP....', '..BBBBBB..S.',
+        '...BBBB...S.', '..RRRRRRRPS.', '.rRRRRRRR.S.', '.rRRRRRRr.S.',
+        '.rRRRRRRr.S.', '.rrRRRRrr.S.'
+      ];
+      const WIZARD_FRAME_0 = [...WIZARD_BODY_TOP, '...FFFF.....', '...FFFF.....'];
+      const WIZARD_FRAME_1 = [...WIZARD_BODY_TOP, '..FF..FF....', '.FF....FF...'];
+
+      // Squelette normal : 10 × 14
+      const SKEL_PALETTE = { O: '#e8e8d8', o: '#aeae9c', E: '#15151c' };
+      const SKEL_ROWS = [
+        '..OOOOOO..', '.OOOOOOOO.', '.OEEOOEEO.', '.OEEOOEEO.',
+        '..OoOOoO..', '..O.OO.O..', '...oooo...', '.OOOOOOOO.',
+        'O.OOooOO.O', 'o..OOOO..o', '...oooo...', '..OOOOOO..',
+        '..OO..OO..', '.oo....oo.'
+      ];
+
+      // Squelette Archer : 10 × 14 (capuche cramoisie + arc)
+      const ARCHER_PALETTE = { O: '#e8e8d8', o: '#aeae9c', E: '#15151c', C: '#a8323e', c: '#661a24', B: '#8a6a3f' };
+      const ARCHER_ROWS = [
+        '..CCCCCC..', '.CCOOOOCC.', '.COEOOEOC.', '.COEOOEOC.',
+        '..cOOOOc..', '..cO..Oc..', '...cccc..B', '.CCOOOOCCB',
+        'C.OOooOOB.', 'c..OOOO..B', '...cccc...', '..OOOOOO..',
+        '..OO..OO..', '.oo....oo.'
+      ];
+
+      // Squelette Colosse : 14 × 18 (large, épaulières de fer, yeux braise)
+      const COLOSSE_PALETTE = { O: '#e8e8d8', o: '#9c9c8a', E: '#ff6a2c', M: '#64707a', m: '#3c454d' };
+      const COLOSSE_ROWS = [
+        '....OOOOOO....', '...OOOOOOOO...', '..OOEEOOEEOO..', '..OOEEOOEEOO..',
+        '...OoOOOOoO...', '...OO.OO.OO...', '..MMooooooMM..', '.MMMMOOOOOOMM.',
+        'MMmOOOOOOOOmMM', 'Mm.OOooooOO.mM', 'm..OOOOOOOO..m', '...OOooooOO...',
+        '....oooooo....', '...OOOOOOOO...', '...OOO..OOO...', '..OOO....OOO..',
+        '..mmm....mmm..', '.mmmm....mmmm.'
+      ];
+
+      // Boss Nécromancien : 14 × 18 (robe royale violette, couronne sombre, yeux magenta)
+      const BOSS_PALETTE = { O: '#e8e8d8', o: '#a8a2b8', E: '#ff44cc', P: '#7a2fa8', p: '#421663', G: '#ffd56a', S: '#2a1c38' };
+      const BOSS_ROWS = [
+        '...G..GG..G...', '...GGGGGGGG...', '..PPPOOOOPPP..', '..PPOEOOEOPP..',
+        '..PPOEOOEOPP..', '...PoOOOOoP..G', '...PPooooPP.GS', '..PPPPPPPPPP.S',
+        '.PPpPPPPPPpPPS', '.PpPPPPPPPPpPS', '.PpPGGGGGGPp.S', '.PpPPPPPPPPp.S',
+        '.ppPPPPPPPPppS', '.ppPPpPPpPPppS', '..ppPPppPPpp.S', '..pppPppPppp..',
+        '...pppppppp...', '....pppppp....'
+      ];
+
+      const TREE_PALETTE = { G: '#3f8f45', D: '#275d2d', L: '#5fbd5c', T: '#6b4a2a', t: '#46301a' };
+      const TREE_ROWS = [
+        '.....DDDDDD.....', '...DDLLLLGGDD...', '..DLLLLLLGGGGD..', '.DLLLLLLGGGGGGD.',
+        '.DLLLLLGGGGGGGD.', 'DLLLLLGGGGGGGGGD', 'DLLLLGGGGGGGGGGD', 'DLLLGGGGGGGGGGDD',
+        'DGGGGGGGGGGGGDDD', 'DGGGGGGGGGGGDDDD', '.DGGGGGGGGGDDDD.', '.DDGGGGGGGDDDDD.',
+        '..DDDGGGGDDDDD..', '....DDDDDDDD....', '......TTtt......', '......TTtt......',
+        '.....TTTttt.....', '.....TTTttt.....'
+      ];
+
+      const ROCK_PALETTE = { R: '#8f9a93', r: '#5c6660', s: '#294e26' };
+      const ROCK_ROWS = [
+        '...rrrrrr...', '..rRRRRRRr..', '.rRRRRRRRRr.', 'rRRRRRRRRrrr',
+        'rRRRRRRrrrrr', 'rRRRRrrrrrrr', '.rrrrrrrrrr.', 'srrrrrrrrrrs', '.ssssssssss.'
+      ];
+
+      const TOMB_PALETTE = { L: '#9aa0a8', D: '#636a72' };
+      const TOMB_ROWS = [
+        '..DDDD..', '.DLLLLD.', 'DLLLLLDD', 'DLLDDLLD', 'DLDDDDLD',
+        'DLLDDLLD', 'DLLLLLDD', 'DLLLLLDD', 'DLLLLDDD', 'DDDDDDDD'
+      ];
+
+      const ICON_FIRE_ROWS = ['...A...', '..AA...', '.AAAA..', 'AABBBAA', 'AABBBAA', '.ABBBA.', '..AAA..'];
+      const ICON_ICE_ROWS = ['...B...', 'BA.A.AB', '..ABA..', '..BBB..', '..ABA..', 'BA.A.AB', '...B...'];
+      const ICON_WATER_ROWS = ['...A...', '..AAA..', '.AAAAA.', 'AABAAAA', 'ABAAAAA', '.ABBAA.', '..AAA..'];
+      const ICON_LIGHTNING_ROWS = ['...AA..', '..ABA..', '.ABAA..', 'AABBBAA', '..AABA.', '..ABA..', '.AA....'];
+      const ICON_ANTIGRAV_ROWS = ['...B...', '..BAB..', '.AABAA.', '..AAA..', 'A.....A', '.AABAA.', '...B...'];
+      const ICON_BLACKHOLE_ROWS = ['..BAA..', '.A...B.', 'A.KKK.A', 'B.KKK.B', 'A.KKK.A', '.B...A.', '..AAB..'];
+      const ICON_EARTH_ROWS = ['..AAA..', '.ABBBA.', 'ABBBBAA', 'AABAAAC', 'AAACCCC', '.ACCCC.', '..CCC..'];
+      const ICON_WIND_ROWS = ['.BBBA..', '....AA.', 'BBBAA..', '.......', '.ABBBA.', '....AA.', '..AAA..'];
+      const ICON_SOUND_ON = ['...A.B.', '..AA..B', 'AAAA.B.', 'AAAA..B', 'AAAA.B.', '..AA..B', '...A.B.'];
+      const ICON_SOUND_OFF = ['...A...', '..AA...', 'AAAA.X.', 'AAAAX.X', 'AAAA.X.', '..AA...', '...A...'];
+      const ICON_BOOK = ['.AAAAA.', 'ABBBBA.', 'ABCCBA.', 'ABBBBA.', 'ABCCBA.', 'ABBBBA.', '.AAAAA.'];
+      const ORB_HEART = ['.AA.AA.', 'ABAAABA', 'AAAAAAA', 'AAAAAAA', '.AAAAA.', '..AAA..', '...A...'];
+      const ORB_ETHER = ['...B...', '..BAB..', '.BAAAB.', 'BAABABB', '.BAAAB.', '..BAB..', '...B...'];
+
+      const wizR0 = bakeSprite(WIZARD_FRAME_0, WIZARD_PALETTE, false);
+      const wizR1 = bakeSprite(WIZARD_FRAME_1, WIZARD_PALETTE, false);
+      const wizL0 = bakeSprite(WIZARD_FRAME_0, WIZARD_PALETTE, true);
+      const wizL1 = bakeSprite(WIZARD_FRAME_1, WIZARD_PALETTE, true);
+
+      // Sorcier Rival (Mode 1V1) : robe cramoisie & chapeau écarlate/or
+      const RIVAL_PALETTE = {
+        H: '#c9384a', h: '#781926', P: '#e8b887', E: '#ffd56a',
+        B: '#d8d0c8', R: '#a62639', r: '#5e1320', S: '#4a3525', F: '#1e1418'
+      };
+      const rivR0 = bakeSprite(WIZARD_FRAME_0, RIVAL_PALETTE, false);
+      const rivR1 = bakeSprite(WIZARD_FRAME_1, RIVAL_PALETTE, false);
+      const rivL0 = bakeSprite(WIZARD_FRAME_0, RIVAL_PALETTE, true);
+      const rivL1 = bakeSprite(WIZARD_FRAME_1, RIVAL_PALETTE, true);
+
+      const SPRITES = {
+        wizR: [wizR0, wizR1],
+        wizL: [wizL0, wizL1],
+        wizHurtR: [bakeTinted(wizR0, '#ff5c5c', 0.75), bakeTinted(wizR1, '#ff5c5c', 0.75)],
+        wizHurtL: [bakeTinted(wizL0, '#ff5c5c', 0.75), bakeTinted(wizL1, '#ff5c5c', 0.75)],
+        wizGhostR: [bakeTinted(wizR0, '#c89bff', 0.85), bakeTinted(wizR1, '#c89bff', 0.85)],
+        wizGhostL: [bakeTinted(wizL0, '#c89bff', 0.85), bakeTinted(wizL1, '#c89bff', 0.85)],
+        rivR: [rivR0, rivR1],
+        rivL: [rivL0, rivL1],
+        rivWhiteR: [bakeTinted(rivR0, '#ffffff', 0.85), bakeTinted(rivR1, '#ffffff', 0.85)],
+        rivWhiteL: [bakeTinted(rivL0, '#ffffff', 0.85), bakeTinted(rivL1, '#ffffff', 0.85)],
+        rivIceR: [bakeTinted(rivR0, '#7ec8f5', 0.55), bakeTinted(rivR1, '#7ec8f5', 0.55)],
+        rivIceL: [bakeTinted(rivL0, '#7ec8f5', 0.55), bakeTinted(rivL1, '#7ec8f5', 0.55)],
+        rivBurnR: [bakeTinted(rivR0, '#ff8a3c', 0.40), bakeTinted(rivR1, '#ff8a3c', 0.40)],
+        rivBurnL: [bakeTinted(rivL0, '#ff8a3c', 0.40), bakeTinted(rivL1, '#ff8a3c', 0.40)],
+        rivGhostR: [bakeTinted(rivR0, '#ff7a8a', 0.85), bakeTinted(rivR1, '#ff7a8a', 0.85)],
+        rivGhostL: [bakeTinted(rivL0, '#ff7a8a', 0.85), bakeTinted(rivL1, '#ff7a8a', 0.85)],
+        enemies: {
+          normal: bakeEnemyVariants(bakeSprite(SKEL_ROWS, SKEL_PALETTE, false)),
+          archer: bakeEnemyVariants(bakeSprite(ARCHER_ROWS, ARCHER_PALETTE, false)),
+          colosse: bakeEnemyVariants(bakeSprite(COLOSSE_ROWS, COLOSSE_PALETTE, false)),
+          boss: bakeEnemyVariants(bakeSprite(BOSS_ROWS, BOSS_PALETTE, false))
+        },
+        tree: bakeSprite(TREE_ROWS, TREE_PALETTE, false),
+        rock: bakeSprite(ROCK_ROWS, ROCK_PALETTE, false),
+        tomb: bakeSprite(TOMB_ROWS, TOMB_PALETTE, false),
+        soundOn: bakeSprite(ICON_SOUND_ON, { A: '#d9e7d6', B: '#8fdcff' }),
+        soundOff: bakeSprite(ICON_SOUND_OFF, { A: '#7f9681', X: '#ff6b6b' }),
+        book: bakeSprite(ICON_BOOK, { A: '#ffd56a', B: '#5b4bb8', C: '#ebd4ff' }),
+        heartOrb: bakeSprite(ORB_HEART, { A: '#ff4d6d', B: '#ffb3c1' }),
+        etherOrb: bakeSprite(ORB_ETHER, { A: '#4ae3ff', B: '#ffffff' }),
+        icons: [
+          bakeSprite(ICON_FIRE_ROWS, { A: '#ff7a3c', B: '#ffd56a' }),
+          bakeSprite(ICON_ICE_ROWS, { A: '#8fdcff', B: '#e6f8ff' }),
+          bakeSprite(ICON_WATER_ROWS, { A: '#4a8cff', B: '#9fc4ff' }),
+          bakeSprite(ICON_LIGHTNING_ROWS, { A: '#ffe85c', B: '#ffffff' }),
+          bakeSprite(ICON_ANTIGRAV_ROWS, { A: '#b46cff', B: '#ebd4ff' }),
+          bakeSprite(ICON_BLACKHOLE_ROWS, { A: '#9e4aff', B: '#ff66c4', K: '#07050c' }),
+          bakeSprite(ICON_EARTH_ROWS, { A: '#c28e54', B: '#e8c68e', C: '#7d5630' }),
+          bakeSprite(ICON_WIND_ROWS, { A: '#4ef27a', B: '#baffcc' })
+        ]
+      };
+
+      // =========================================================================
+      // 6. POLICE BITMAP 3 × 5
+      // =========================================================================
+      const FONT_3X5 = {
+        'A': ['.#.', '#.#', '###', '#.#', '#.#'], 'B': ['##.', '#.#', '##.', '#.#', '##.'],
+        'C': ['.##', '#..', '#..', '#..', '.##'], 'D': ['##.', '#.#', '#.#', '#.#', '##.'],
+        'E': ['###', '#..', '##.', '#..', '###'], 'F': ['###', '#..', '##.', '#..', '#..'],
+        'G': ['.##', '#..', '#.#', '#.#', '.##'], 'H': ['#.#', '#.#', '###', '#.#', '#.#'],
+        'I': ['###', '.#.', '.#.', '.#.', '###'], 'J': ['..#', '..#', '..#', '#.#', '.#.'],
+        'K': ['#.#', '#.#', '##.', '#.#', '#.#'], 'L': ['#..', '#..', '#..', '#..', '###'],
+        'M': ['#.#', '###', '#.#', '#.#', '#.#'], 'N': ['##.', '#.#', '#.#', '#.#', '#.#'],
+        'O': ['.#.', '#.#', '#.#', '#.#', '.#.'], 'P': ['##.', '#.#', '##.', '#..', '#..'],
+        'Q': ['.#.', '#.#', '#.#', '.##', '..#'], 'R': ['##.', '#.#', '##.', '#.#', '#.#'],
+        'S': ['.##', '#..', '.#.', '..#', '##.'], 'T': ['###', '.#.', '.#.', '.#.', '.#.'],
+        'U': ['#.#', '#.#', '#.#', '#.#', '###'], 'V': ['#.#', '#.#', '#.#', '#.#', '.#.'],
+        'W': ['#.#', '#.#', '#.#', '###', '#.#'], 'X': ['#.#', '#.#', '.#.', '#.#', '#.#'],
+        'Y': ['#.#', '#.#', '.#.', '.#.', '.#.'], 'Z': ['###', '..#', '.#.', '#..', '###'],
+        '0': ['###', '#.#', '#.#', '#.#', '###'], '1': ['.#.', '##.', '.#.', '.#.', '###'],
+        '2': ['###', '..#', '###', '#..', '###'], '3': ['###', '..#', '.##', '..#', '###'],
+        '4': ['#.#', '#.#', '###', '..#', '..#'], '5': ['###', '#..', '###', '..#', '###'],
+        '6': ['###', '#..', '###', '#.#', '###'], '7': ['###', '..#', '..#', '.#.', '.#.'],
+        '8': ['###', '#.#', '###', '#.#', '###'], '9': ['###', '#.#', '###', '..#', '###'],
+        ':': ['...', '.#.', '...', '.#.', '...'], '-': ['...', '...', '###', '...', '...'],
+        '+': ['...', '.#.', '###', '.#.', '...'], '!': ['.#.', '.#.', '.#.', '...', '.#.'],
+        '.': ['...', '...', '...', '...', '.#.'], '/': ['..#', '..#', '.#.', '#..', '#..'],
+        '?': ['##.', '..#', '.#.', '...', '.#.'], '<': ['..#', '.#.', '#..', '.#.', '..#'],
+        '>': ['#..', '.#.', '..#', '.#.', '#..'], ' ': ['...', '...', '...', '...', '...']
+      };
+
+      function measurePixelText(text, scale = 1) {
+        if (!text || text.length === 0) return 0;
+        return (text.length * 4 - 1) * scale;
+      }
+
+      function drawPixelTextRaw(targetCtx, str, ix, iy, color, scale) {
+        targetCtx.fillStyle = color;
+        let cursorX = ix;
+        for (let i = 0; i < str.length; i++) {
+          const glyph = FONT_3X5[str[i]] || FONT_3X5[' '];
+          for (let gy = 0; gy < 5; gy++) {
+            const row = glyph[gy];
+            for (let gx = 0; gx < 3; gx++) {
+              if (row[gx] === '#') targetCtx.fillRect(cursorX + gx * scale, iy + gy * scale, scale, scale);
+            }
+          }
+          cursorX += 4 * scale;
+        }
+      }
+
+      function drawPixelText(targetCtx, text, x, y, color, scale = 1, shadowColor = null) {
+        const str = String(text).toUpperCase();
+        const ix = Math.round(x), iy = Math.round(y);
+        if (shadowColor) drawPixelTextRaw(targetCtx, str, ix + scale, iy + scale, shadowColor, scale);
+        drawPixelTextRaw(targetCtx, str, ix, iy, color, scale);
+      }
+
+      function drawCenteredText(targetCtx, text, cy, color, scale = 1, shadowColor = '#070b08') {
+        drawPixelText(targetCtx, text, Math.round((VIEW_W - measurePixelText(text, scale)) / 2), cy, color, scale, shadowColor);
+      }
+
+      // =========================================================================
+      // 7. GÉNÉRATION DU MONDE STATIQUE
+      // =========================================================================
+      const worldCanvas = document.createElement('canvas');
+      worldCanvas.width = WORLD_W;
+      worldCanvas.height = WORLD_H;
+      const wctx = worldCanvas.getContext('2d', { alpha: false });
+      wctx.imageSmoothingEnabled = false;
+
+      const props = [];
+      const tombs = [];
+
+      function buildWorld() {
+        const rng = mulberry32(WORLD_SEED);
+        const rInt = (min, max) => Math.floor(rng() * (max - min + 1)) + min;
+        const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+        const centerX = WORLD_W / 2, centerY = WORLD_H / 2;
+        const marginX = BORDER + 16, marginY = BORDER + 18;
+
+        function placeCategory(type, count, minSameDist, minOtherDist, radius, colOffset, sprite) {
+          const placedSame = [];
+          let attempts = 0;
+          while (placedSame.length < count && attempts < 15000) {
+            attempts++;
+            const x = rInt(marginX, WORLD_W - marginX);
+            const y = rInt(marginY, WORLD_H - marginY);
+            if (Math.hypot(x - centerX, y - centerY) < 78) continue;
+            let ok = true;
+            for (let i = 0; i < placedSame.length; i++) {
+              if (Math.hypot(x - placedSame[i].x, y - placedSame[i].y) < minSameDist) { ok = false; break; }
+            }
+            if (!ok) continue;
+            for (let i = 0; i < props.length; i++) {
+              if (Math.hypot(x - props[i].x, y - props[i].y) < minOtherDist) { ok = false; break; }
+            }
+            if (!ok) continue;
+            const obj = { type, x, y, radius, colOffset, sprite, shakeX: 0 };
+            placedSame.push(obj);
+            props.push(obj);
+            if (type === 'tomb') tombs.push(obj);
+          }
+        }
+
+        placeCategory('tomb', 9, 110, 32, 5, 3, SPRITES.tomb);
+        placeCategory('tree', 22, 44, 30, 5, 3, SPRITES.tree);
+        placeCategory('rock', 16, 36, 26, 6, 2, SPRITES.rock);
+
+        wctx.fillStyle = '#4b8f44';
+        wctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+        const patchColors = ['#44843e', '#55a04c', '#3f7a3a', '#509a49'];
+        for (let i = 0; i < 1100; i++) fillPixelEllipse(wctx, rInt(0, WORLD_W), rInt(0, WORLD_H), rInt(4, 20), rInt(3, 12), pick(patchColors));
+
+        const grassColors = ['#36702f', '#62ab55'];
+        for (let i = 0; i < 3200; i++) {
+          wctx.fillStyle = pick(grassColors);
+          wctx.fillRect(rInt(0, WORLD_W - 1), rInt(0, WORLD_H - 2), 1, rng() < 0.5 ? 1 : 2);
+        }
+
+        const flowerColors = ['#f0e468', '#efa0c0'];
+        for (let i = 0; i < 190; i++) {
+          wctx.fillStyle = pick(flowerColors);
+          wctx.fillRect(rInt(BORDER + 4, WORLD_W - BORDER - 6), rInt(BORDER + 4, WORLD_H - BORDER - 6), 2, 2);
+        }
+
+        for (let i = 0; i < tombs.length; i++) {
+          fillPixelEllipse(wctx, tombs[i].x, tombs[i].y + 2, 6, 3, '#5b4a32');
+          fillPixelEllipse(wctx, tombs[i].x, tombs[i].y + 2, 4, 2, '#6b5839');
+        }
+        for (let i = 0; i < props.length; i++) {
+          if (props[i].type === 'tree') fillPixelEllipse(wctx, props[i].x, props[i].y - 1, 6, 2, 'rgba(12, 28, 14, 0.28)');
+        }
+
+        wctx.fillStyle = 'rgba(10,28,14,0.45)';
+        wctx.fillRect(0, 0, WORLD_W, BORDER);
+        wctx.fillRect(0, WORLD_H - BORDER, WORLD_W, BORDER);
+        wctx.fillRect(0, BORDER, BORDER, WORLD_H - BORDER * 2);
+        wctx.fillRect(WORLD_W - BORDER, BORDER, BORDER, WORLD_H - BORDER * 2);
+
+        const borderTrees = [];
+        const step = 23;
+        const topRowYs = [12, 27, 42], botRowYs = [WORLD_H - 36, WORLD_H - 20, WORLD_H - 5];
+        for (let r = 0; r < 3; r++) {
+          for (let bx = -8; bx <= WORLD_W + 8; bx += step) {
+            borderTrees.push({ x: bx + rInt(-16, 16), y: clamp(topRowYs[r] + rInt(-8, 8), 6, BORDER + 2) });
+            borderTrees.push({ x: bx + rInt(-16, 16), y: clamp(botRowYs[r] + rInt(-8, 8), WORLD_H - BORDER + 6, WORLD_H + 4) });
+          }
+        }
+        const leftRowXs = [8, 22, 37], rightRowXs = [WORLD_W - 37, WORLD_W - 22, WORLD_W - 8];
+        for (let r = 0; r < 3; r++) {
+          for (let by = BORDER - 6; by <= WORLD_H - BORDER + 10; by += step) {
+            borderTrees.push({ x: clamp(leftRowXs[r] + rInt(-10, 10), -2, BORDER - 5), y: by + rInt(-16, 16) });
+            borderTrees.push({ x: clamp(rightRowXs[r] + rInt(-10, 10), WORLD_W - BORDER + 5, WORLD_W + 2), y: by + rInt(-16, 16) });
+          }
+        }
+
+        borderTrees.sort((a, b) => a.y - b.y);
+        for (let i = 0; i < borderTrees.length; i++) {
+          fillPixelEllipse(wctx, borderTrees[i].x, borderTrees[i].y - 1, 6, 2, 'rgba(8, 18, 10, 0.35)');
+          wctx.drawImage(SPRITES.tree, Math.round(borderTrees[i].x - 8), Math.round(borderTrees[i].y - 18));
+        }
+      }
+
+      buildWorld();
+
+      // =========================================================================
+      // 8. SORTS DE BASE (6) & TABLE DES 57 FUSIONS
+      // =========================================================================
+      const SPELLS = [
+        { name: 'FEU', keyLabel: '1', mana: 16, damage: 24, speed: 152, radius: 3, colorMain: '#ff7a3c', colorHot: '#ffd56a', type: 'fire' },
+        { name: 'GLACE', keyLabel: '2', mana: 13, damage: 16, speed: 178, radius: 3, colorMain: '#8fdcff', colorHot: '#e6f8ff', type: 'ice' },
+        { name: 'EAU', keyLabel: '3', mana: 10, damage: 13, speed: 205, radius: 4, colorMain: '#4a8cff', colorHot: '#9fc4ff', type: 'water' },
+        { name: 'FOUDRE', keyLabel: '4', mana: 22, damage: 18, speed: 265, radius: 3, colorMain: '#ffe85c', colorHot: '#ffffff', type: 'lightning' },
+        { name: 'ANTIGRAV', keyLabel: '5', mana: 26, damage: 6, speed: 142, radius: 4, colorMain: '#b46cff', colorHot: '#ebd4ff', type: 'antigrav' },
+        { name: 'TROU NOIR', keyLabel: '6', mana: 34, damage: 0, speed: 118, radius: 4, colorMain: '#9e4aff', colorHot: '#ff66c4', type: 'blackhole' },
+        { name: 'TERRE', keyLabel: '7', mana: 18, damage: 26, speed: 148, radius: 4, colorMain: '#c28e54', colorHot: '#e8c68e', type: 'earth' },
+        { name: 'VENT', keyLabel: '8', mana: 14, damage: 14, speed: 235, radius: 4, colorMain: '#4ef27a', colorHot: '#baffcc', type: 'wind' }
+      ];
+
+      const FUSION_NAMES = {
+        '01': 'CHOC THERMIQUE', '02': 'GEYSER BRULANT', '03': 'PLASMA SOLAIRE', '04': 'METEORE FLOTTANT', '05': 'SUPERNOVA',
+        '06': 'MAGMA VOLCANIQUE', '07': 'TORNADE DE FEU',
+        '12': 'RAZ-DE-GIVRE', '13': 'TEMPETE POLAIRE', '14': 'STASE CRISTALLINE', '15': 'ZERO ABSOLU',
+        '16': 'GLACIER SISMIQUE', '17': 'BLIZZARD VERT',
+        '23': 'ORAGE CONDUCTEUR', '24': 'TSUNAMI ZERO-G', '25': 'MAELSTROM',
+        '26': 'COULEE DE BOUE', '27': 'OURAGAN MARIN',
+        '34': 'ORAGE MAGNETIQUE', '35': 'QUASAR', '36': 'CRISTAL FOUDROYANT', '37': 'CYCLONE ORAGEUX',
+        '45': 'SINGULARITE', '46': 'ASTEROIDE', '47': 'ASCENSION CELESTE',
+        '56': 'PLANETOIDE NOIR', '57': 'VORTEX SYLVESTRE', '67': 'TEMPETE DE SABLE',
+        '012': 'TYPHON VAPEUR', '013': 'AURORE BRULANTE', '014': 'COMETE DE GIVRE', '015': 'ETOILE MORTE',
+        '023': 'OURAGAN SOLAIRE', '024': 'PLUIE DE METEORES', '025': 'ABYSSE ARDENT', '034': 'SOLEIL MAGNETIQUE',
+        '035': 'PULSAR SOLAIRE', '045': 'NOVA GRAVITON', '123': 'BLIZZARD ELECTRIQUE', '124': 'AVALANCHE ASTRALE',
+        '125': 'ABYSSE POLAIRE', '134': 'ORAGE DE CRISTAL', '135': 'PULSAR GLACIAL', '145': 'NEBULEUSE GIVREE',
+        '234': 'CYCLONE ZERO-G', '235': 'VORTEX ORAGEUX', '245': 'MAREE COSMIQUE', '345': 'HYPER-QUASAR',
+        '0123': 'QUATUOR ELEMENTAIRE', '0124': 'DELUGE ASTRAL', '0125': 'VORTEX ELEMENTAIRE', '0134': 'ECLIPSE POLAIRE',
+        '0135': 'SUPERNOVA GLACIALE', '0145': 'COLLAPSAR THERMIQUE', '0234': 'TEMPETE SOLAIRE', '0235': 'MAELSTROM SOLAIRE',
+        '0245': 'CATACLYSME ARDENT', '0345': 'QUASAR SOLAIRE', '1234': 'TEMPETE ASTRALE', '1235': 'MAELSTROM POLAIRE',
+        '1245': 'CATACLYSME GLACIAL', '1345': 'QUASAR POLAIRE', '2345': 'ABYSSE MAGNETIQUE',
+        '01234': 'APOCALYPSE 5 ELEMENTS', '01235': 'CATACLYSME PRIMORDIAL', '01245': 'DELUGE COSMIQUE',
+        '01345': 'ECLIPSE ARCANIQUE', '02345': 'JUGEMENT ASTRAL', '12345': 'NEBULEUSE ABSOLUE',
+        '012345': 'BIG BANG ARCANIQUE',
+        '01234567': 'GENESE DES 8 ELEMENTS'
+      };
+
+      // Compléter automatiquement toutes les 247 combinaisons (2 à 8 sorts) avec un nom unique
+      (function populateAllFusions() {
+        const prefixes = {
+          '67': 'CATACLYSME TELLURIQUE',
+          '56': 'SEISME COSMIQUE',
+          '57': 'OURAGAN ASTRAL',
+          '46': 'METEORITE',
+          '47': 'CYCLONE CELESTE',
+          '6': 'SEISME',
+          '7': 'CYCLONE'
+        };
+        const adj = ['ARDENT', 'GLACIAL', 'MARIN', 'ELECTRIQUE', 'ASTRAL', 'NOIR', 'TELLURIQUE', 'EMERAUDE'];
+        const n = SPELLS.length;
+        for (let mask = 1; mask < (1 << n); mask++) {
+          const bits = [];
+          for (let i = 0; i < n; i++) if (mask & (1 << i)) bits.push(i);
+          if (bits.length < 2) continue;
+          const key = bits.join('');
+          if (FUSION_NAMES[key]) continue;
+          if (bits.length === 7) {
+            FUSION_NAMES[key] = 'APOCALYPSE 7 ELEMENTS';
+          } else if (bits.length === 6) {
+            FUSION_NAMES[key] = (bits.includes(5) ? 'SUPERNOVA ' : 'CATACLYSME ') + adj[bits[0]];
+          } else {
+            const p = (bits.includes(6) && bits.includes(7)) ? prefixes['67']
+              : (bits.includes(5) && bits.includes(6)) ? prefixes['56']
+              : (bits.includes(5) && bits.includes(7)) ? prefixes['57']
+              : (bits.includes(4) && bits.includes(6)) ? prefixes['46']
+              : (bits.includes(4) && bits.includes(7)) ? prefixes['47']
+              : (bits.includes(6) ? prefixes['6'] : prefixes['7']);
+            FUSION_NAMES[key] = p + ' ' + adj[bits[0]];
+          }
+        }
+      })();
+      const FUSION_KEYS = Object.keys(FUSION_NAMES); // 247 combos
+
+      let fusedSpells = [0];
+      let prevFusedBeforeSingle = [0];
+      let lastSlotTapIdx = -1;
+      let lastSlotTapTime = 0;
+
+      function getActiveSpellConfig() {
+        const count = fusedSpells.length;
+        const key = fusedSpells.join('');
+        const hasFire = fusedSpells.includes(0);
+        const hasIce = fusedSpells.includes(1);
+        const hasWater = fusedSpells.includes(2);
+        const hasLightning = fusedSpells.includes(3);
+        const hasAntigrav = fusedSpells.includes(4);
+        const hasBlackHole = fusedSpells.includes(5);
+        const hasEarth = fusedSpells.includes(6);
+        const hasWind = fusedSpells.includes(7);
+
+        if (count === 1) {
+          const s = SPELLS[fusedSpells[0]];
+          return {
+            key, count: 1, name: s.name, mana: s.mana, damage: s.damage, speed: s.speed, radius: s.radius,
+            colorMain: s.colorMain, colorHot: s.colorHot, colors: [s.colorMain, s.colorHot],
+            hasFire, hasIce, hasWater, hasLightning, hasAntigrav, hasBlackHole, hasEarth, hasWind,
+            cooldown: hasBlackHole ? 0.35 : (hasAntigrav ? 0.28 : (hasEarth ? 0.24 : 0.17))
+          };
+        }
+
+        let sumMana = 0, sumSpeed = 0, maxDmg = 0;
+        const colors = [];
+        for (let i = 0; i < count; i++) {
+          const sp = SPELLS[fusedSpells[i]];
+          sumMana += sp.mana;
+          sumSpeed += sp.speed;
+          if (sp.damage > maxDmg) maxDmg = sp.damage;
+          colors.push(sp.colorMain, sp.colorHot);
+        }
+
+        const mana = Math.min(115, Math.round(sumMana * 0.74));
+        let speed = hasLightning ? Math.max(210, Math.round(sumSpeed / count)) : Math.round(sumSpeed / count);
+        if (hasWind) speed = Math.round(speed * 1.2);
+        const damage = Math.round(maxDmg + (count - 1) * 9 + (hasEarth ? 6 : 0));
+        const radius = count >= 4 ? 5 : 4;
+        const mainSpell = SPELLS[fusedSpells[count - 1]];
+        const firstSpell = SPELLS[fusedSpells[0]];
+
+        return {
+          key, count, name: FUSION_NAMES[key] || 'FUSION ARCANIQUE', mana, damage, speed, radius,
+          colorMain: mainSpell.colorMain, colorHot: count >= 5 ? '#ffffff' : firstSpell.colorHot, colors,
+          hasFire, hasIce, hasWater, hasLightning, hasAntigrav, hasBlackHole, hasEarth, hasWind,
+          cooldown: hasBlackHole ? 0.42 : (hasAntigrav ? 0.32 : (count >= 4 ? 0.28 : 0.22))
+        };
+      }
+
+      function handleSpellSlotInteract(idx, forceToggle = false) {
+        const now = performance.now();
+        if (forceToggle || (idx === lastSlotTapIdx && (now - lastSlotTapTime) < 380)) {
+          const baseList = forceToggle ? fusedSpells : prevFusedBeforeSingle;
+          const set = new Set(baseList);
+          if (set.has(idx)) { if (set.size > 1) set.delete(idx); }
+          else set.add(idx);
+          fusedSpells = Array.from(set).sort((a, b) => a - b);
+          lastSlotTapIdx = -1;
+          lastSlotTapTime = 0;
+          SFX.fusionToggle(fusedSpells.length);
+        } else {
+          prevFusedBeforeSingle = fusedSpells.slice();
+          fusedSpells = [idx];
+          lastSlotTapIdx = idx;
+          lastSlotTapTime = now;
+        }
+      }
+
+      // =========================================================================
+      // 9. ÉTAT DU JEU, ENTITÉS, DASH, GRIMOIRE, ORBES & ENTRÉES
+      // =========================================================================
+      let gameState = 'titre'; // 'titre' | 'jeu' | 'grimoire' | 'mort' | 'victoire'
+      let gameMode = 'survie'; // 'survie' | '1v1'
+      let pvpMode = 'none'; // 'none' | 'ai' | 'online'
+      let pvpIsHost = true;
+      let pvpRoomCode = '';
+      let pvpSyncAccum = 0;
+      let duelScorePlayer = 0;
+      let duelScoreRival = 0;
+      let duelOrbTimer = 14;
+      let rival = null;
+      const BTN_MODE_SURVIE = { x: 64, y: 132, w: 86, h: 20 };
+      const BTN_MODE_1V1 = { x: 170, y: 132, w: 86, h: 20 };
+      const BTN_END_MENU = { x: 120, y: 152, w: 80, h: 16 };
+
+      // =========================================================================
+      // 9b. MULTIJOUEUR 1V1 EN LIGNE (SUPABASE REALTIME BROADCAST WEBSOCKET)
+      // =========================================================================
+      const SUPABASE_RT_WS = 'wss://tchcvqmsjywoijgxozag.supabase.co/realtime/v1/websocket?apikey=sb_publishable_pjsfw-rCZ0moyL0MIhyQDw_9XMIl7DR&vsn=1.0.0';
+      const myPeerId = 'w' + Math.floor(Math.random() * 1e9).toString(36);
+      let pvpModalOpen = false;
+
+      const pvpEls = {
+        modal: document.getElementById('pvpModal'),
+        createView: document.getElementById('pvpCreateView'),
+        waitView: document.getElementById('pvpWaitView'),
+        codeDisplay: document.getElementById('pvpCodeDisplay'),
+        codeInput: document.getElementById('pvpCodeInput'),
+        status: document.getElementById('pvpStatus'),
+        createBtn: document.getElementById('pvpCreateBtn'),
+        copyBtn: document.getElementById('pvpCopyBtn'),
+        joinBtn: document.getElementById('pvpJoinBtn'),
+        aiBtn: document.getElementById('pvpAiBtn'),
+        closeBtn: document.getElementById('pvpCloseBtn')
+      };
+
+      function setPvpStatus(msg, color = '#8fdcff') {
+        if (!pvpEls.status) return;
+        pvpEls.status.textContent = msg;
+        pvpEls.status.style.color = color;
+      }
+
+      function openPvpModal() {
+        if (!pvpEls.modal) { resetGame('1v1', 'ai'); return; }
+        pvpModalOpen = true;
+        pvpEls.modal.classList.add('open');
+        if (pvpEls.createView) pvpEls.createView.style.display = 'block';
+        if (pvpEls.waitView) pvpEls.waitView.style.display = 'none';
+        setPvpStatus('');
+      }
+
+      function closePvpModal() {
+        pvpModalOpen = false;
+        if (pvpEls.modal) pvpEls.modal.classList.remove('open');
+      }
+
+      const PvPNet = (() => {
+        let ws = null;
+        let refCounter = 1;
+        let topic = '';
+        let hbTimer = null;
+        let joined = false;
+
+        function sendRaw(obj) {
+          if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+        }
+
+        function broadcast(payload) {
+          if (!joined || !topic) return;
+          payload.from = myPeerId;
+          sendRaw({
+            topic,
+            event: 'broadcast',
+            payload: { type: 'broadcast', event: 'pvp', payload },
+            ref: String(refCounter++)
+          });
+        }
+
+        function disconnect() {
+          joined = false;
+          if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+          if (ws) { try { ws.close(); } catch (_) {} ws = null; }
+          topic = '';
+          pvpRoomCode = '';
+        }
+
+        function connect(code, isHost) {
+          disconnect();
+          const clean = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+          if (clean.length < 3) { setPvpStatus('Code invalide (min. 3 caractères)', '#ff6b7a'); return; }
+          if (typeof WebSocket === 'undefined') { setPvpStatus('WebSocket indisponible', '#ff6b7a'); return; }
+
+          pvpRoomCode = clean;
+          pvpIsHost = isHost;
+          topic = 'realtime:clairiere-pvp-' + clean;
+          setPvpStatus('Connexion au salon ' + clean + '…');
+
+          try { ws = new WebSocket(SUPABASE_RT_WS); } catch (_) {
+            setPvpStatus('Erreur de connexion', '#ff6b7a');
+            return;
+          }
+
+          ws.onopen = () => {
+            sendRaw({
+              topic,
+              event: 'phx_join',
+              payload: { config: { broadcast: { self: false, ack: false } } },
+              ref: String(refCounter++)
+            });
+            hbTimer = setInterval(() => {
+              sendRaw({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(refCounter++) });
+            }, 25000);
+          };
+
+          ws.onmessage = (evt) => {
+            let msg;
+            try { msg = JSON.parse(evt.data); } catch (_) { return; }
+            if (msg.event === 'phx_reply' && msg.topic === topic && msg.payload && msg.payload.status === 'ok') {
+              joined = true;
+              if (pvpIsHost) {
+                setPvpStatus('En attente de ton pote sur le code ' + clean + '…', '#ffd56a');
+              } else {
+                setPvpStatus('Connecté ! Lancement du duel…', '#7dff9b');
+                broadcast({ t: 'join' });
+              }
+            } else if (msg.event === 'broadcast' && msg.payload && msg.payload.payload) {
+              handlePvpMessage(msg.payload.payload);
+            }
+          };
+
+          ws.onerror = () => { setPvpStatus('Impossible de joindre le serveur', '#ff6b7a'); };
+          ws.onclose = () => {
+            if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+            if (gameMode === '1v1' && pvpMode === 'online' && gameState === 'jeu') {
+              showBanner('ADVERSAIRE DECONNECTE', '#ff6b7a', 2.5);
+            }
+          };
+        }
+
+        return { connect, broadcast, disconnect, isJoined: () => joined };
+      })();
+
+      function spawnRemoteRivalCast(m) {
+        if (!rival || rival.dead) return;
+        const arr = Array.isArray(m.fused) && m.fused.length > 0 ? m.fused : [0];
+        const count = arr.length;
+        const hasFire = arr.includes(0), hasIce = arr.includes(1), hasWater = arr.includes(2);
+        const hasLightning = arr.includes(3), hasAntigrav = arr.includes(4), hasBlackHole = arr.includes(5);
+        const hasEarth = arr.includes(6), hasWind = arr.includes(7);
+
+        let sumSpeed = 0, maxDmg = 0;
+        const colors = [];
+        for (let i = 0; i < count; i++) {
+          const sp = SPELLS[arr[i]] || SPELLS[0];
+          sumSpeed += sp.speed;
+          if (sp.damage > maxDmg) maxDmg = sp.damage;
+          colors.push(sp.colorMain, sp.colorHot);
+        }
+        let speed = hasLightning ? Math.max(210, Math.round(sumSpeed / count)) : Math.round(sumSpeed / count);
+        if (hasWind) speed = Math.round(speed * 1.2);
+        const damage = Math.max(10, Math.round((maxDmg + (count - 1) * 6) * 0.72));
+        const mainCol = (SPELLS[arr[count - 1]] || SPELLS[0]).colorMain;
+        const hotCol = count >= 5 ? '#ffffff' : (SPELLS[arr[0]] || SPELLS[0]).colorHot;
+        const baseAng = Math.atan2(m.dy, m.dx);
+
+        SFX.arrowShoot();
+        let shotAngles = [0];
+        if (!hasBlackHole && !hasAntigrav) {
+          if (count >= 4) shotAngles = [-0.26, -0.13, 0, 0.13, 0.26];
+          else if (hasWind || (hasFire && hasWater) || count === 3) shotAngles = [-0.20, 0, 0.20];
+        }
+
+        for (let s = 0; s < shotAngles.length; s++) {
+          const a = baseAng + shotAngles[s];
+          enemyProjectiles.push({
+            x: m.sx, y: m.sy,
+            vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+            radius: count >= 4 ? 5 : (hasWater || hasEarth || hasWind ? 4 : 3),
+            damage,
+            color: mainCol,
+            core: hasBlackHole ? '#07050c' : hotCol,
+            life: 2.0
+          });
+        }
+      }
+
+      function handlePvpMessage(m) {
+        if (!m || m.from === myPeerId) return;
+        if (m.t === 'join' && pvpIsHost) {
+          PvPNet.broadcast({ t: 'start' });
+          closePvpModal();
+          duelScorePlayer = 0; duelScoreRival = 0;
+          resetGame('1v1', 'online');
+        } else if (m.t === 'start' && !pvpIsHost) {
+          closePvpModal();
+          duelScorePlayer = 0; duelScoreRival = 0;
+          resetGame('1v1', 'online');
+        } else if (m.t === 'st' && rival) {
+          rival.netX = m.x;
+          rival.netY = m.y;
+          rival.netZ = m.z || 0;
+          rival.facing = m.f;
+          rival.isMoving = !!m.m;
+          rival.walkAnim = m.wa || 0;
+          rival.hp = m.hp;
+          rival.maxHp = m.maxHp || 160;
+          rival.activeSpellIdx = m.sp || 0;
+          rival.burnTimer = m.brn ? 0.5 : 0;
+          rival.freezeTimer = m.frz ? 0.5 : 0;
+        } else if (m.t === 'dash' && rival) {
+          SFX.dash();
+          dashGhosts.push({ x: m.x, y: m.y, facing: m.f, isRival: true, vie: 0.2, vieMax: 0.2 });
+        } else if (m.t === 'cast') {
+          spawnRemoteRivalCast(m);
+        } else if (m.t === 'dead' && gameMode === '1v1' && pvpMode === 'online' && gameState === 'jeu') {
+          if (rival) { rival.hp = 0; rival.dead = true; }
+          winDuel();
+        } else if (m.t === 'rematch' && gameMode === '1v1' && pvpMode === 'online') {
+          resetGame('1v1', 'online');
+        }
+      }
+
+      if (pvpEls.createBtn) {
+        pvpEls.createBtn.addEventListener('click', () => {
+          const code = String(1000 + Math.floor(Math.random() * 9000));
+          if (pvpEls.createView) pvpEls.createView.style.display = 'none';
+          if (pvpEls.waitView) pvpEls.waitView.style.display = 'flex';
+          if (pvpEls.codeDisplay) pvpEls.codeDisplay.textContent = code;
+          PvPNet.connect(code, true);
+        });
+      }
+      if (pvpEls.copyBtn) {
+        pvpEls.copyBtn.addEventListener('click', () => {
+          const url = window.location.origin + window.location.pathname + '?code=' + pvpRoomCode;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => setPvpStatus('Lien copié ! Envoie-le à ton pote.', '#7dff9b')).catch(() => {});
+          } else {
+            setPvpStatus('Code : ' + pvpRoomCode, '#7dff9b');
+          }
+        });
+      }
+      if (pvpEls.joinBtn) {
+        pvpEls.joinBtn.addEventListener('click', () => {
+          const val = pvpEls.codeInput ? pvpEls.codeInput.value : '';
+          PvPNet.connect(val, false);
+        });
+      }
+      if (pvpEls.codeInput) {
+        pvpEls.codeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && pvpEls.joinBtn) pvpEls.joinBtn.click();
+        });
+      }
+      if (pvpEls.aiBtn) {
+        pvpEls.aiBtn.addEventListener('click', () => {
+          PvPNet.disconnect();
+          closePvpModal();
+          duelScorePlayer = 0; duelScoreRival = 0;
+          resetGame('1v1', 'ai');
+        });
+      }
+      if (pvpEls.closeBtn) {
+        pvpEls.closeBtn.addEventListener('click', () => {
+          PvPNet.disconnect();
+          closePvpModal();
+        });
+      }
+
+      // Auto-rejoindre si ?code=XXXX est présent dans l'URL !
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = params.get('code');
+        if (urlCode && pvpEls.modal) {
+          openPvpModal();
+          if (pvpEls.codeInput) pvpEls.codeInput.value = urlCode.toUpperCase();
+          PvPNet.connect(urlCode, false);
+        }
+      } catch (_) {}
+      let elapsedTime = 0;
+      let totalAnimTime = 0;
+      let frameCount = 0;
+      let kills = 0;
+      let deathLockTimer = 0;
+      let grimoirePage = 0;
+      const GRIMOIRE_PER_PAGE = 10;
+      const GRIMOIRE_PAGES = Math.ceil(FUSION_KEYS.length / GRIMOIRE_PER_PAGE);
+
+      let bannerText = '';
+      let bannerColor = '#ffd56a';
+      let bannerTimer = 0;
+
+      function showBanner(text, color = '#ffd56a', duration = 2.2) {
+        bannerText = text;
+        bannerColor = color;
+        bannerTimer = duration;
+      }
+
+      const player = {
+        x: WORLD_W / 2,
+        y: WORLD_H / 2,
+        radius: 4.5,
+        speed: 74,
+        hp: 100,
+        maxHp: 100,
+        mana: 300,
+        maxMana: 300,
+        manaRegen: 63,
+        stamina: 100,
+        maxStamina: 100,
+        staminaRegen: 28,
+        staminaRegenDelay: 0,
+        etherTimer: 0,
+        castCooldown: 0,
+        invulnTimer: 0,
+        dashTimer: 0,
+        dashCooldown: 0,
+        dashVx: 0,
+        dashVy: 0,
+        dashGhostAccum: 0,
+        facing: 1,
+        castFaceTimer: 0,
+        walkAnim: 0,
+        isMoving: false,
+        dustTimer: 0
+      };
+
+      const camera = { x: WORLD_W / 2 - VIEW_W / 2, y: WORLD_H / 2 - VIEW_H / 2, shake: 0 };
+
+      let spawnTimer = 2.2;
+      let nextBossTime = 120;
+      let bossCount = 0;
+
+      const announcers = [];
+      const skeletons = [];
+      const projectiles = [];
+      const enemyProjectiles = [];
+      const orbs = [];
+      const dashGhosts = [];
+      const particles = [];
+      const damageNumbers = [];
+      const lightningArcs = [];
+      const antigravFields = [];
+      const blackHoles = [];
+
+      const keysDown = new Set();
+      let mouseScreenX = VIEW_W / 2 + 28;
+      let mouseScreenY = VIEW_H / 2;
+      let mouseDown = false;
+      let isTouchMode = false;
+
+      const joystick = { active: false, touchId: null, startX: 0, startY: 0, curX: 0, curY: 0, dx: 0, dy: 0 };
+      const touchAim = { active: false, touchId: null, screenX: 0, screenY: 0 };
+
+      const SPELL_BOX_SIZE = 14;
+      const SPELL_BOX_GAP = 1;
+      const SPELL_BOX_Y = 5;
+      const SPELL_BOX_START_X = VIEW_W - 4 - (SPELL_BOX_SIZE * SPELLS.length + SPELL_BOX_GAP * (SPELLS.length - 1));
+      const SOUND_BTN = { x: 89, y: 5, w: 11, h: 11 };
+      const BOOK_BTN = { x: 103, y: 5, w: 11, h: 11 };
+      const TOUCH_DASH_BTN = { x: VIEW_W - 70, y: VIEW_H - 22, r: 12 };
+
+      function getSpellSlotAt(sx, sy, pad = 1) {
+        for (let i = 0; i < SPELLS.length; i++) {
+          const bx = SPELL_BOX_START_X + i * (SPELL_BOX_SIZE + SPELL_BOX_GAP);
+          if (sx >= bx - pad && sx <= bx + SPELL_BOX_SIZE + pad && sy >= SPELL_BOX_Y - pad && sy <= SPELL_BOX_Y + SPELL_BOX_SIZE + pad) return i;
+        }
+        return -1;
+      }
+
+      function isRectHit(r, sx, sy, pad = 2) {
+        return sx >= r.x - pad && sx <= r.x + r.w + pad && sy >= r.y - pad && sy <= r.y + r.h + pad;
+      }
+
+      function clientToCanvas(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: clamp(((clientX - rect.left) / rect.width) * VIEW_W, 0, VIEW_W),
+          y: clamp(((clientY - rect.top) / rect.height) * VIEW_H, 0, VIEW_H)
+        };
+      }
+
+      function syncCursorClass() {
+        if (gameState !== 'jeu' || isTouchMode) canvas.classList.add('ui-cursor');
+        else canvas.classList.remove('ui-cursor');
+      }
+
+      function toggleGrimoire() {
+        if (gameState === 'jeu') {
+          gameState = 'grimoire';
+          mouseDown = false;
+          syncCursorClass();
+        } else if (gameState === 'grimoire') {
+          gameState = 'jeu';
+          syncCursorClass();
+        }
+      }
+
+      function triggerDash() {
+        const DASH_COST = 25; // 100 endurance = 4 dashs d'affilée (quadruple dash) !
+        if (gameState !== 'jeu' || player.dashCooldown > 0 || player.stamina < DASH_COST) return;
+
+        let dx = 0, dy = 0;
+        if (keysDown.has('KeyW') || keysDown.has('KeyZ') || keysDown.has('ArrowUp')) dy -= 1;
+        if (keysDown.has('KeyS') || keysDown.has('ArrowDown')) dy += 1;
+        if (keysDown.has('KeyA') || keysDown.has('KeyQ') || keysDown.has('ArrowLeft')) dx -= 1;
+        if (keysDown.has('KeyD') || keysDown.has('ArrowRight')) dx += 1;
+
+        if (joystick.active && (joystick.dx !== 0 || joystick.dy !== 0)) {
+          dx = joystick.dx;
+          dy = joystick.dy;
+        } else if (dx === 0 && dy === 0) {
+          const targetX = camera.x + (touchAim.active ? touchAim.screenX : mouseScreenX);
+          const targetY = camera.y + (touchAim.active ? touchAim.screenY : mouseScreenY);
+          dx = targetX - player.x;
+          dy = targetY - (player.y - 6);
+        }
+
+        const len = Math.hypot(dx, dy);
+        if (len < 0.001) { dx = player.facing; dy = 0; }
+        else { dx /= len; dy /= len; }
+
+        player.stamina = Math.max(0, player.stamina - DASH_COST);
+        player.staminaRegenDelay = 0.25;
+        player.dashVx = dx * 255;
+        player.dashVy = dy * 255;
+        player.dashTimer = 0.15;
+        player.dashCooldown = 0.18;
+        player.invulnTimer = Math.max(player.invulnTimer, 0.22);
+        player.dashGhostAccum = 0;
+        if (Math.abs(dx) > 0.05) player.facing = dx >= 0 ? 1 : -1;
+
+        SFX.dash();
+        if (gameMode === '1v1' && pvpMode === 'online') {
+          PvPNet.broadcast({ t: 'dash', x: Math.round(player.x), y: Math.round(player.y), f: player.facing });
+        }
+        for (let i = 0; i < 10; i++) {
+          const ang = randRange(0, Math.PI * 2);
+          spawnParticle(player.x, player.y - 7, Math.cos(ang) * randRange(18, 52) - dx * 30, Math.sin(ang) * randRange(18, 52) - dy * 30, randRange(0.2, 0.36), i % 2 === 0 ? '#ebd4ff' : '#9e4aff', i % 3 === 0 ? 2 : 1, 0);
+        }
+      }
+
+      function createRival(spawnX) {
+        const hpVal = pvpMode === 'online' ? 160 : 240;
+        return {
+          id: 999999,
+          kind: 'rival',
+          x: spawnX,
+          y: WORLD_H / 2,
+          netX: spawnX,
+          netY: WORLD_H / 2,
+          netZ: 0,
+          z: 0,
+          vz: 0,
+          wasLevitated: false,
+          levitateCfg: null,
+          inAntigrav: false,
+          inBlackHole: false,
+          hp: hpVal,
+          maxHp: hpVal,
+          mana: 300,
+          maxMana: 300,
+          stamina: 100,
+          maxStamina: 100,
+          speed: 70,
+          radius: 4.5,
+          knockResist: 0.85,
+          facing: -1,
+          walkAnim: 0,
+          walkPhase: 0,
+          isMoving: false,
+          dashTimer: 0,
+          dashCooldown: 0,
+          dashVx: 0,
+          dashVy: 0,
+          invulnTimer: 0,
+          hitFlashTimer: 0,
+          freezeTimer: 0,
+          burnTimer: 0,
+          burnTickTimer: 0,
+          wetTimer: 0,
+          emberAccum: 0,
+          knockTimer: 0,
+          knockVx: 0,
+          knockVy: 0,
+          knockWallHit: false,
+          castCooldown: 0.9,
+          aiStrafeDir: 1,
+          aiStrafeTimer: 1.5,
+          activeSpellIdx: 0,
+          spellSwitchTimer: 2.2,
+          dead: false
+        };
+      }
+
+      function resetGame(mode = gameMode, subMode = pvpMode) {
+        gameMode = mode;
+        pvpMode = mode === '1v1' ? (subMode === 'online' ? 'online' : 'ai') : 'none';
+        pvpSyncAccum = 0;
+        elapsedTime = 0;
+        kills = 0;
+        fusedSpells = [0];
+        prevFusedBeforeSingle = [0];
+        lastSlotTapIdx = -1;
+        spawnTimer = 2.2;
+        nextBossTime = 120;
+        bossCount = 0;
+        duelOrbTimer = 14;
+        camera.shake = 0;
+        isNewRecord = false;
+        bannerTimer = 0;
+
+        const isGuestOnline = (gameMode === '1v1' && pvpMode === 'online' && !pvpIsHost);
+        player.x = gameMode === '1v1' ? (isGuestOnline ? WORLD_W / 2 + 110 : WORLD_W / 2 - 110) : (WORLD_W / 2);
+        player.y = WORLD_H / 2;
+        player.maxHp = gameMode === '1v1' ? 160 : 100;
+        player.hp = player.maxHp;
+        player.mana = player.maxMana;
+        player.stamina = player.maxStamina;
+        player.staminaRegenDelay = 0;
+        player.etherTimer = 0;
+        player.castCooldown = 0;
+        player.invulnTimer = 0;
+        player.dashTimer = 0;
+        player.dashCooldown = 0;
+        player.facing = isGuestOnline ? -1 : 1;
+        player.castFaceTimer = 0;
+        player.walkAnim = 0;
+        player.isMoving = false;
+        player.dustTimer = 0;
+
+        camera.x = clamp(player.x - VIEW_W / 2, 0, WORLD_W - VIEW_W);
+        camera.y = clamp(player.y - VIEW_H / 2, 0, WORLD_H - VIEW_H);
+
+        announcers.length = 0;
+        skeletons.length = 0;
+        projectiles.length = 0;
+        enemyProjectiles.length = 0;
+        orbs.length = 0;
+        dashGhosts.length = 0;
+        particles.length = 0;
+        damageNumbers.length = 0;
+        lightningArcs.length = 0;
+        antigravFields.length = 0;
+        blackHoles.length = 0;
+        for (let i = 0; i < props.length; i++) props[i].shakeX = 0;
+
+        if (gameMode === '1v1') {
+          rival = createRival(isGuestOnline ? (WORLD_W / 2 - 110) : (WORLD_W / 2 + 110));
+          showBanner(pvpMode === 'online' ? ('DUEL SALON ' + pvpRoomCode + '!') : 'DUEL 1V1 - FIGHT!', '#ffd56a', 2.0);
+        } else {
+          rival = null;
+        }
+
+        gameState = 'jeu';
+        syncCursorClass();
+      }
+
+      const PREVENT_CODES = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space']);
+
+      window.addEventListener('keydown', (e) => {
+        if (pvpModalOpen) {
+          if (e.code === 'Escape') { PvPNet.disconnect(); closePvpModal(); }
+          return;
+        }
+        if (PREVENT_CODES.has(e.code)) e.preventDefault();
+        SFX.unlock();
+
+        if (e.code === 'KeyM') { SFX.toggleMute(); return; }
+
+        if (gameState === 'grimoire') {
+          if (e.code === 'KeyG' || e.code === 'Escape') toggleGrimoire();
+          else if (e.code === 'ArrowRight' || e.code === 'KeyD') grimoirePage = (grimoirePage + 1) % GRIMOIRE_PAGES;
+          else if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'KeyQ') grimoirePage = (grimoirePage + GRIMOIRE_PAGES - 1) % GRIMOIRE_PAGES;
+          return;
+        }
+
+        if (gameState === 'titre') {
+          if (e.code === 'Digit2' || e.code === 'Numpad2') { openPvpModal(); return; }
+          if (e.code === 'Digit1' || e.code === 'Numpad1') { resetGame('survie', 'none'); return; }
+          if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.code.startsWith('F')) resetGame('survie', 'none');
+          return;
+        }
+
+        if (gameState === 'mort' || gameState === 'victoire') {
+          if (e.code === 'Escape') { PvPNet.disconnect(); gameState = 'titre'; syncCursorClass(); return; }
+          if ((e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') && deathLockTimer <= 0) {
+            if (gameMode === '1v1' && pvpMode === 'online') PvPNet.broadcast({ t: 'rematch' });
+            resetGame(gameMode, pvpMode);
+          }
+          return;
+        }
+
+        if (e.code === 'KeyG' || e.code === 'Escape') { toggleGrimoire(); return; }
+        if (e.code === 'Space' && !e.repeat) { triggerDash(); return; }
+
+        keysDown.add(e.code);
+
+        let digitIdx = -1;
+        if (e.code === 'Digit1' || e.code === 'Numpad1') digitIdx = 0;
+        else if (e.code === 'Digit2' || e.code === 'Numpad2') digitIdx = 1;
+        else if (e.code === 'Digit3' || e.code === 'Numpad3') digitIdx = 2;
+        else if (e.code === 'Digit4' || e.code === 'Numpad4') digitIdx = 3;
+        else if (e.code === 'Digit5' || e.code === 'Numpad5') digitIdx = 4;
+        else if (e.code === 'Digit6' || e.code === 'Numpad6') digitIdx = 5;
+        else if (e.code === 'Digit7' || e.code === 'Numpad7') digitIdx = 6;
+        else if (e.code === 'Digit8' || e.code === 'Numpad8') digitIdx = 7;
+        if (digitIdx !== -1 && !e.repeat) handleSpellSlotInteract(digitIdx, e.shiftKey);
+      });
+
+      window.addEventListener('keyup', (e) => keysDown.delete(e.code));
+
+      window.addEventListener('blur', () => {
+        keysDown.clear();
+        mouseDown = false;
+        joystick.active = false;
+        joystick.dx = 0;
+        joystick.dy = 0;
+        touchAim.active = false;
+      });
+
+      canvas.addEventListener('mousemove', (e) => {
+        const pt = clientToCanvas(e.clientX, e.clientY);
+        mouseScreenX = pt.x;
+        mouseScreenY = pt.y;
+      });
+
+      canvas.addEventListener('mousedown', (e) => {
+        SFX.unlock();
+        const pt = clientToCanvas(e.clientX, e.clientY);
+        mouseScreenX = pt.x;
+        mouseScreenY = pt.y;
+
+        if (e.button === 2) {
+          if (gameState === 'jeu') triggerDash();
+          return;
+        }
+        if (e.button !== 0) return;
+
+        if (gameState === 'grimoire') {
+          // Navigation pagination ou fermeture
+          if (pt.y >= 150) {
+            if (pt.x < 110) grimoirePage = (grimoirePage + GRIMOIRE_PAGES - 1) % GRIMOIRE_PAGES;
+            else if (pt.x > 210) grimoirePage = (grimoirePage + 1) % GRIMOIRE_PAGES;
+            else toggleGrimoire();
+          } else {
+            toggleGrimoire();
+          }
+          return;
+        }
+
+        if (gameState === 'titre') {
+          if (isRectHit(BTN_MODE_1V1, pt.x, pt.y, 4)) openPvpModal();
+          else resetGame('survie', 'none');
+          return;
+        }
+        if (gameState === 'mort' || gameState === 'victoire') {
+          if (isRectHit(BTN_END_MENU, pt.x, pt.y, 3)) { PvPNet.disconnect(); gameState = 'titre'; syncCursorClass(); return; }
+          if (deathLockTimer <= 0) {
+            if (gameMode === '1v1' && pvpMode === 'online') PvPNet.broadcast({ t: 'rematch' });
+            resetGame(gameMode, pvpMode);
+          }
+          return;
+        }
+
+        if (isRectHit(SOUND_BTN, pt.x, pt.y, 1)) { SFX.toggleMute(); return; }
+        if (isRectHit(BOOK_BTN, pt.x, pt.y, 1)) { toggleGrimoire(); return; }
+
+        const slot = getSpellSlotAt(pt.x, pt.y, 1);
+        if (slot !== -1) { handleSpellSlotInteract(slot, e.shiftKey); return; }
+        mouseDown = true;
+      });
+
+      window.addEventListener('mouseup', (e) => { if (e.button === 0) mouseDown = false; });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (gameState === 'grimoire') {
+          if (e.deltaY > 0) grimoirePage = (grimoirePage + 1) % GRIMOIRE_PAGES;
+          else if (e.deltaY < 0) grimoirePage = (grimoirePage + GRIMOIRE_PAGES - 1) % GRIMOIRE_PAGES;
+          return;
+        }
+        if (gameState !== 'jeu') return;
+        const n = SPELLS.length;
+        const cur = fusedSpells[0];
+        fusedSpells = [e.deltaY > 0 ? (cur + 1) % n : (cur + n - 1) % n];
+        lastSlotTapIdx = -1;
+      }, { passive: false });
+
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      function updateJoystickVector() {
+        const vx = joystick.curX - joystick.startX;
+        const vy = joystick.curY - joystick.startY;
+        const dist = Math.hypot(vx, vy);
+        if (dist > 4) { joystick.dx = vx / dist; joystick.dy = vy / dist; }
+        else { joystick.dx = 0; joystick.dy = 0; }
+      }
+
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        SFX.unlock();
+        if (!isTouchMode) { isTouchMode = true; syncCursorClass(); }
+
+        if (gameState === 'grimoire') {
+          const pt = clientToCanvas(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+          if (pt.y >= 150) {
+            if (pt.x < 110) grimoirePage = (grimoirePage + GRIMOIRE_PAGES - 1) % GRIMOIRE_PAGES;
+            else if (pt.x > 210) grimoirePage = (grimoirePage + 1) % GRIMOIRE_PAGES;
+            else toggleGrimoire();
+          } else toggleGrimoire();
+          return;
+        }
+
+        if (gameState === 'titre') {
+          const pt = clientToCanvas(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+          if (isRectHit(BTN_MODE_1V1, pt.x, pt.y, 6)) openPvpModal();
+          else resetGame('survie', 'none');
+          return;
+        }
+        if (gameState === 'mort' || gameState === 'victoire') {
+          const pt = clientToCanvas(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+          if (isRectHit(BTN_END_MENU, pt.x, pt.y, 5)) { PvPNet.disconnect(); gameState = 'titre'; syncCursorClass(); return; }
+          if (deathLockTimer <= 0) {
+            if (gameMode === '1v1' && pvpMode === 'online') PvPNet.broadcast({ t: 'rematch' });
+            resetGame(gameMode, pvpMode);
+          }
+          return;
+        }
+
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          const pt = clientToCanvas(t.clientX, t.clientY);
+
+          if (isRectHit(SOUND_BTN, pt.x, pt.y, 3)) { SFX.toggleMute(); continue; }
+          if (isRectHit(BOOK_BTN, pt.x, pt.y, 3)) { toggleGrimoire(); continue; }
+          if (Math.hypot(pt.x - TOUCH_DASH_BTN.x, pt.y - TOUCH_DASH_BTN.y) <= TOUCH_DASH_BTN.r + 4) {
+            triggerDash();
+            continue;
+          }
+
+          const slot = getSpellSlotAt(pt.x, pt.y, 3);
+          if (slot !== -1) { handleSpellSlotInteract(slot, false); continue; }
+
+          if (pt.x < VIEW_W * 0.42 && !joystick.active) {
+            joystick.active = true;
+            joystick.touchId = t.identifier;
+            joystick.startX = pt.x; joystick.startY = pt.y;
+            joystick.curX = pt.x; joystick.curY = pt.y;
+            joystick.dx = 0; joystick.dy = 0;
+          } else {
+            touchAim.active = true;
+            touchAim.touchId = t.identifier;
+            touchAim.screenX = pt.x;
+            touchAim.screenY = pt.y;
+          }
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          const pt = clientToCanvas(t.clientX, t.clientY);
+          if (joystick.active && t.identifier === joystick.touchId) {
+            joystick.curX = pt.x; joystick.curY = pt.y;
+            updateJoystickVector();
+          } else if (touchAim.active && t.identifier === touchAim.touchId) {
+            touchAim.screenX = pt.x; touchAim.screenY = pt.y;
+          }
+        }
+      }, { passive: false });
+
+      function handleTouchEnd(e) {
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (joystick.active && t.identifier === joystick.touchId) {
+            joystick.active = false; joystick.touchId = null; joystick.dx = 0; joystick.dy = 0;
+          }
+          if (touchAim.active && t.identifier === touchAim.touchId) {
+            touchAim.active = false; touchAim.touchId = null;
+          }
+        }
+      }
+      canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+      canvas.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+
+      syncCursorClass();
+
+      // =========================================================================
+      // 10. PARTICULES, SECOUSSE, ÉCLAIRS & CHIFFRES DE DÉGÂTS
+      // =========================================================================
+      function spawnParticle(x, y, vx, vy, vie, couleur, taille, gravite = 0) {
+        particles.push({ x, y, vx, vy, vie, vieMax: vie, couleur, taille, gravite });
+      }
+
+      function addScreenShake(amount) {
+        if (prefersReducedMotion) return;
+        camera.shake = Math.min(6, camera.shake + amount);
+      }
+
+      function spawnDamageNumber(x, y, text, color) {
+        damageNumbers.push({ x: x + randRange(-3, 3), y, text: String(text), color, vie: 0.75, vieMax: 0.75 });
+      }
+
+      function spawnSteamPuff(x, y) {
+        for (let i = 0; i < 12; i++) {
+          const ang = randRange(0, Math.PI * 2);
+          const spd = randRange(12, 46);
+          spawnParticle(x + randRange(-3, 3), y + randRange(-3, 3), Math.cos(ang) * spd, Math.sin(ang) * spd - 14, randRange(0.32, 0.56), i % 2 === 0 ? '#eef5f7' : '#b8d4de', i % 3 === 0 ? 3 : 2, -25);
+        }
+      }
+
+      function spawnLightningArc(x0, y0, x1, y1, color = '#ffe85c') {
+        const pts = [{ x: x0, y: y0 }];
+        const segs = 4;
+        const dx = x1 - x0, dy = y1 - y0;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        for (let i = 1; i < segs; i++) {
+          const t = i / segs;
+          const jitter = randRange(-6, 6);
+          pts.push({ x: x0 + dx * t + nx * jitter, y: y0 + dy * t + ny * jitter });
+        }
+        pts.push({ x: x1, y: y1 });
+        lightningArcs.push({ points: pts, vie: 0.18, vieMax: 0.18, color });
+      }
+
+      function spawnOrb(x, y, type) {
+        orbs.push({ x, y, type, vie: 7.5, bobPhase: Math.random() * Math.PI * 2 });
+      }
+
+      function updateParticles(dt) {
+        const drag = Math.pow(0.94, dt * 60);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= drag; p.vy *= drag;
+          p.vy += p.gravite * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          p.vie -= dt;
+          if (p.vie <= 0) { particles[i] = particles[particles.length - 1]; particles.pop(); }
+        }
+      }
+
+      // =========================================================================
+      // 11. COLLISIONS, FUSIONS, ENNEMIS & LOGIQUE DE JEU
+      // =========================================================================
+      function resolveWorldAndPropCollisions(ent, radius) {
+        let hitObstacle = false;
+        const colOffsetEnt = 2;
+        for (let i = 0; i < props.length; i++) {
+          const pr = props[i];
+          let dx = ent.x - pr.x;
+          let dy = (ent.y - colOffsetEnt) - (pr.y - pr.colOffset);
+          let dist = Math.hypot(dx, dy);
+          const minDist = radius + pr.radius;
+          if (dist < minDist) {
+            hitObstacle = true;
+            if (dist < 0.0001) { dx = 0; dy = 1; dist = 1; }
+            const push = minDist - dist;
+            ent.x += (dx / dist) * push;
+            ent.y += (dy / dist) * push;
+          }
+        }
+        ent.x = clamp(ent.x, BORDER + radius, WORLD_W - BORDER - radius);
+        ent.y = clamp(ent.y, BORDER + radius + 2, WORLD_H - BORDER - radius + 2);
+        return hitObstacle;
+      }
+
+      function openAntigravField(x, y, cfg) {
+        const cx = clamp(x, BORDER + 12, WORLD_W - BORDER - 12);
+        const cy = clamp(y, BORDER + 12, WORLD_H - BORDER - 12);
+        const radius = 34 + (cfg.count - 1) * 5;
+        const dur = 2.2 + (cfg.hasIce ? 0.5 : 0) + (cfg.count >= 4 ? 0.3 : 0);
+        antigravFields.push({ x: cx, y: cy, radius, vie: dur, vieMax: dur, particleAccum: 0, zapTimer: 0.35, cfg });
+        for (let i = 0; i < 16; i++) {
+          const ang = (i / 16) * Math.PI * 2;
+          spawnParticle(cx + Math.cos(ang) * 10, cy + Math.sin(ang) * 6, Math.cos(ang) * 34, Math.sin(ang) * 20 - 18, 0.4, cfg.colors[i % cfg.colors.length], 2, -35);
+        }
+      }
+
+      function openBlackHole(x, y, cfg) {
+        const cx = clamp(x, BORDER + 14, WORLD_W - BORDER - 14);
+        const cy = clamp(y, BORDER + 14, WORLD_H - BORDER - 14);
+        const pullRadius = 54 + (cfg.hasWater ? 14 : 0) + (cfg.count - 1) * 6;
+        const blastRadius = 42 + (cfg.count - 1) * 7;
+        const dur = 2.0 + (cfg.count >= 5 ? 0.4 : 0);
+        blackHoles.push({ x: cx, y: cy, pullRadius, blastRadius, vie: dur, vieMax: dur, angle: 0, particleAccum: 0, zapTimer: 0.32, imploding: false, flashTimer: 0, cfg });
+      }
+
+      function triggerBlackHoleImplosion(bh) {
+        const cfg = bh.cfg;
+        const isMega = cfg.count >= 5;
+        SFX.implosion(isMega);
+        addScreenShake(isMega ? 5.2 : (2.8 + (cfg.count - 1) * 0.5));
+
+        const burstCount = isMega ? 52 : (30 + (cfg.count - 1) * 6);
+        for (let i = 0; i < burstCount; i++) {
+          const ang = randRange(0, Math.PI * 2);
+          const spd = randRange(42, isMega ? 165 : 132);
+          spawnParticle(bh.x, bh.y, Math.cos(ang) * spd, Math.sin(ang) * spd, randRange(0.30, 0.65), i % 4 === 0 ? '#ffffff' : cfg.colors[i % cfg.colors.length], i % 3 === 0 ? 3 : 2, 0);
+        }
+
+        if ((cfg.hasFire && cfg.count >= 2) || cfg.count >= 5) {
+          const rays = cfg.count >= 5 ? 10 : 6;
+          for (let r = 0; r < rays; r++) {
+            const ang = (r / rays) * Math.PI * 2;
+            projectiles.push({
+              x: bh.x, y: bh.y, vx: Math.cos(ang) * 175, vy: Math.sin(ang) * 175,
+              dirX: Math.cos(ang), dirY: Math.sin(ang),
+              cfg: {
+                key: 'mini', count: 1, name: cfg.name, mana: 0, damage: cfg.count >= 5 ? 24 : 16, speed: 175, radius: 3,
+                colorMain: cfg.colors[r % cfg.colors.length], colorHot: '#ffffff', colors: cfg.colors,
+                hasFire: cfg.hasFire, hasIce: cfg.hasIce, hasWater: cfg.hasWater,
+                hasLightning: false, hasAntigrav: false, hasBlackHole: false
+              },
+              life: 0.65, pierceLeft: 1, hitIds: new Set()
+            });
+          }
+        }
+
+        const baseDmg = 34 + (cfg.count - 1) * 11;
+        const chainedTargets = [];
+        const targets = getCombatTargets();
+        for (let i = targets.length - 1; i >= 0; i--) {
+          const sk = targets[i];
+          if (sk.dead) continue;
+          const dx = sk.x - bh.x, dy = (sk.y - 4) - bh.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist <= bh.blastRadius) {
+            damageSkeleton(sk, dist <= 18 ? baseDmg + 12 : baseDmg, cfg.colorHot);
+            if (!sk.dead) {
+              if (cfg.hasFire) { sk.burnTimer = 3.5; if (sk.burnTickTimer <= 0) sk.burnTickTimer = 0.5; }
+              if (cfg.hasIce) sk.freezeTimer = 3.8;
+              if (cfg.hasWater) sk.wetTimer = 3.5;
+              if (cfg.hasAntigrav && sk.z > 0) { sk.z = 0; sk.vz = 0; sk.wasLevitated = false; }
+              const d = dist || 1;
+              const pushSpd = (cfg.hasWater ? 230 : 120) * sk.knockResist;
+              if (pushSpd > 20) {
+                sk.knockTimer = 0.28; sk.knockVx = (dx / d) * pushSpd; sk.knockVy = (dy / d) * pushSpd; sk.knockWallHit = false;
+              }
+              if (cfg.hasLightning) chainedTargets.push(sk);
+            }
+          }
+        }
+        if (cfg.hasLightning && chainedTargets.length > 0) {
+          for (let i = 0; i < Math.min(4, chainedTargets.length); i++) {
+            spawnLightningArc(bh.x, bh.y, chainedTargets[i].x, chainedTargets[i].y - 7, '#ffe85c');
+          }
+        }
+      }
+
+      function triggerChainLightning(firstSkel, cfg) {
+        const hitSet = new Set([firstSkel]);
+        let current = firstSkel;
+        let jumps = 3 + Math.max(0, cfg.count - 1);
+        while (jumps > 0) {
+          let best = null, bestDist = Infinity;
+          const maxJump = (current.wetTimer > 0 || cfg.hasWater) ? 84 : 62;
+          for (let i = 0; i < skeletons.length; i++) {
+            const cand = skeletons[i];
+            if (cand.dead || hitSet.has(cand)) continue;
+            const d = Math.hypot(cand.x - current.x, cand.y - current.y);
+            if (d <= maxJump && d < bestDist) { bestDist = d; best = cand; }
+          }
+          if (!best) break;
+          hitSet.add(best);
+          const arcCol = cfg.hasFire ? '#ff9d47' : (cfg.hasIce ? '#8fdcff' : '#ffe85c');
+          spawnLightningArc(current.x, current.y - 7 - current.z, best.x, best.y - 7 - best.z, arcCol);
+          const isWet = best.wetTimer > 0 || cfg.hasWater;
+          damageSkeleton(best, (isWet ? 20 : 15) + (cfg.count - 1) * 4, isWet ? '#9fc4ff' : '#ffffff');
+          if (!best.dead) {
+            if (cfg.hasFire) { best.burnTimer = 3.0; if (best.burnTickTimer <= 0) best.burnTickTimer = 0.5; }
+            if (cfg.hasIce) best.freezeTimer = 2.6;
+            if (cfg.hasWater) best.wetTimer = 3.0;
+          }
+          for (let p = 0; p < 5; p++) {
+            const ang = randRange(0, Math.PI * 2);
+            spawnParticle(best.x, best.y - 7 - best.z, Math.cos(ang) * 45, Math.sin(ang) * 45, 0.22, arcCol, 1, 0);
+          }
+          current = best;
+          jumps--;
+        }
+      }
+
+      function tryCastSpell(targetWorldX, targetWorldY) {
+        player.facing = (targetWorldX >= player.x) ? 1 : -1;
+        player.castFaceTimer = 0.18;
+
+        const cfg = getActiveSpellConfig();
+        const freeCast = player.etherTimer > 0;
+        if (player.castCooldown > 0 || (!freeCast && player.mana < cfg.mana)) return;
+
+        // Enregistrer dans le Grimoire si c'est une nouvelle fusion !
+        if (cfg.count >= 2 && FUSION_NAMES[cfg.key] && !discoveredFusions.has(cfg.key)) {
+          discoveredFusions.add(cfg.key);
+          saveDiscoveredFusions();
+          SFX.discovery();
+          showBanner('FUSION : ' + cfg.name + '!', '#ffd56a', 2.4);
+        }
+
+        const startX = player.x + player.facing * 6;
+        const startY = player.y - 9;
+        let dx = targetWorldX - startX;
+        let dy = targetWorldY - startY;
+        const distToTarget = Math.hypot(dx, dy);
+        if (distToTarget < 0.001) { dx = player.facing; dy = 0; }
+        else { dx /= distToTarget; dy /= distToTarget; }
+
+        if (!freeCast) player.mana -= cfg.mana;
+        player.castCooldown = cfg.cooldown;
+        SFX.cast(cfg);
+        if (gameMode === '1v1' && pvpMode === 'online') {
+          PvPNet.broadcast({
+            t: 'cast',
+            sx: Math.round(startX),
+            sy: Math.round(startY),
+            dx: Number(dx.toFixed(3)),
+            dy: Number(dy.toFixed(3)),
+            fused: fusedSpells.slice(),
+            dist: Math.round(distToTarget)
+          });
+        }
+
+        let shotAngles = [0];
+        if (!cfg.hasBlackHole && !cfg.hasAntigrav) {
+          if (cfg.count >= 4) shotAngles = [-0.26, -0.13, 0, 0.13, 0.26];
+          else if (cfg.hasWind || (cfg.hasFire && cfg.hasWater) || cfg.count === 3) shotAngles = [-0.20, 0, 0.20];
+        }
+
+        const baseAngle = Math.atan2(dy, dx);
+        let pierceCount = 1;
+        if (!cfg.hasBlackHole && !cfg.hasAntigrav) {
+          if (cfg.hasEarth) pierceCount += 2;
+          if (cfg.hasIce && cfg.hasWater) pierceCount += 2;
+        }
+
+        for (let s = 0; s < shotAngles.length; s++) {
+          const ang = baseAngle + shotAngles[s];
+          let life = 2.1;
+          if (cfg.hasAntigrav || cfg.hasBlackHole) {
+            const maxDist = cfg.hasBlackHole ? 125 : 135;
+            life = Math.min(Math.max(distToTarget, 14), maxDist) / cfg.speed;
+          }
+          projectiles.push({
+            x: startX, y: startY, vx: Math.cos(ang) * cfg.speed, vy: Math.sin(ang) * cfg.speed,
+            dirX: Math.cos(ang), dirY: Math.sin(ang), cfg, life, pierceLeft: pierceCount, hitIds: new Set()
+          });
+        }
+
+        for (let i = 0; i < 4 + cfg.count; i++) {
+          const ang = randRange(0, Math.PI * 2);
+          const spd = randRange(14, 38);
+          spawnParticle(startX, startY, Math.cos(ang) * spd, Math.sin(ang) * spd, randRange(0.14, 0.25), cfg.colors[i % cfg.colors.length], 1, 0);
+        }
+      }
+
+      function burstProjectile(proj) {
+        const cfg = proj.cfg;
+        const count = 10 + Math.floor(Math.random() * 5) + (cfg.count - 1) * 2;
+        for (let i = 0; i < count; i++) {
+          const ang = randRange(0, Math.PI * 2);
+          spawnParticle(proj.x, proj.y, Math.cos(ang) * randRange(25, 90), Math.sin(ang) * randRange(25, 90), randRange(0.22, 0.44), cfg.colors[i % cfg.colors.length], Math.random() < 0.5 ? 1 : 2, 0);
+        }
+        for (let i = 0; i < 5; i++) {
+          const ang = randRange(0, Math.PI * 2);
+          spawnParticle(proj.x, proj.y, Math.cos(ang) * randRange(18, 56), Math.sin(ang) * randRange(18, 56), randRange(0.26, 0.48), cfg.colorHot, 3, 0);
+        }
+      }
+
+      function applyProjectileHit(pr, sk) {
+        const cfg = pr.cfg;
+        if (cfg.count >= 2 && cfg.hasFire && cfg.hasIce && !cfg.hasBlackHole && !cfg.hasAntigrav) {
+          SFX.synergy();
+          spawnSteamPuff(sk.x, sk.y - 7 - sk.z);
+          addScreenShake(1.2);
+          for (let k = 0; k < skeletons.length; k++) {
+            const other = skeletons[k];
+            if (!other.dead && Math.hypot(other.x - sk.x, other.y - sk.y) <= 30) {
+              damageSkeleton(other, cfg.damage, '#ffffff');
+              if (!other.dead) {
+                other.burnTimer = 3.0; if (other.burnTickTimer <= 0) other.burnTickTimer = 0.5;
+                other.freezeTimer = 2.4;
+              }
+            }
+          }
+          if (cfg.hasLightning) triggerChainLightning(sk, cfg);
+          return;
+        }
+
+        if (cfg.count === 1 && cfg.hasFire && sk.freezeTimer > 0) {
+          sk.freezeTimer = 0;
+          SFX.synergy();
+          spawnSteamPuff(sk.x, sk.y - 7 - sk.z);
+          damageSkeleton(sk, cfg.damage + 14, '#ffffff');
+          spawnDamageNumber(sk.x, sk.y - 22 - sk.z, 'CHOC!', '#ffd56a');
+          addScreenShake(1.0);
+        } else {
+          if (cfg.hasLightning) SFX.chainZap();
+          else if (cfg.count >= 2) SFX.synergy();
+          else SFX.hit();
+          damageSkeleton(sk, cfg.damage + ((cfg.hasLightning && sk.wetTimer > 0) ? 7 : 0), cfg.colorHot);
+        }
+
+        if (!sk.dead) {
+          if (cfg.hasFire) { sk.burnTimer = 3.0; if (sk.burnTickTimer <= 0) sk.burnTickTimer = 0.5; }
+          if (cfg.hasIce) sk.freezeTimer = cfg.count >= 2 ? 3.2 : 2.6;
+          if (cfg.hasWater || cfg.hasWind || cfg.hasEarth) {
+            if (cfg.hasWater) sk.wetTimer = 3.2;
+            const resist = (sk.freezeTimer > 0 || sk.z > 2) ? 1.0 : sk.knockResist;
+            let baseKnock = cfg.hasWind ? 185 : (cfg.hasWater ? 160 : 120);
+            let knockMult = (sk.z > 2 ? 2.0 : (sk.burnTimer > 0 && cfg.hasWater ? 1.4 : 1.0)) * resist;
+            if (cfg.count >= 2) knockMult *= 1.15;
+            if (sk.burnTimer > 0 && cfg.hasWater) spawnSteamPuff(sk.x, sk.y - 7);
+            if (knockMult > 0.15) {
+              sk.knockTimer = 0.3;
+              sk.knockVx = pr.dirX * baseKnock * knockMult;
+              sk.knockVy = pr.dirY * baseKnock * knockMult;
+              sk.knockWallHit = false;
+            }
+            // Vent vert : petit soulèvement en l'air !
+            if (cfg.hasWind && sk.kind !== 'boss') {
+              sk.z = Math.max(sk.z, 5);
+              sk.vz = -45;
+            }
+          }
+          // Terre : onde de choc sismique autour de la cible !
+          if (cfg.hasEarth) {
+            addScreenShake(0.9);
+            for (let k = 0; k < skeletons.length; k++) {
+              const o = skeletons[k];
+              if (!o.dead && o !== sk && Math.hypot(o.x - sk.x, o.y - sk.y) <= 24) {
+                damageSkeleton(o, Math.round(cfg.damage * 0.45), '#e8c68e');
+              }
+            }
+          }
+        }
+        if (cfg.hasLightning) triggerChainLightning(sk, cfg);
+      }
+
+      function pickSpawnLocation(minDist) {
+        const candidates = [];
+        for (let i = 0; i < tombs.length; i++) {
+          if (Math.hypot(tombs[i].x - player.x, tombs[i].y - player.y) > minDist) candidates.push(tombs[i]);
+        }
+        if (candidates.length > 0) {
+          const tb = candidates[Math.floor(Math.random() * candidates.length)];
+          return { tomb: tb, x: tb.x, y: tb.y + 4 };
+        }
+        for (let tries = 0; tries < 80; tries++) {
+          const rx = randRange(BORDER + 16, WORLD_W - BORDER - 16);
+          const ry = randRange(BORDER + 18, WORLD_H - BORDER - 16);
+          if (Math.hypot(rx - player.x, ry - player.y) > minDist + 3) return { tomb: null, x: rx, y: ry };
+        }
+        return {
+          tomb: null,
+          x: player.x > WORLD_W / 2 ? BORDER + 40 : WORLD_W - BORDER - 40,
+          y: player.y > WORLD_H / 2 ? BORDER + 40 : WORLD_H - BORDER - 40
+        };
+      }
+
+      function triggerAnnouncer(forcedKind = null) {
+        if (!forcedKind && skeletons.length + announcers.length >= 26) return;
+        const loc = pickSpawnLocation(92);
+
+        let kind = forcedKind;
+        if (!kind) {
+          const roll = Math.random();
+          if (elapsedTime >= 70 && roll < 0.16) kind = 'colosse';
+          else if (elapsedTime >= 35 && roll < 0.38) kind = 'archer';
+          else kind = 'normal';
+        }
+
+        if (kind === 'boss') {
+          SFX.bossSpawn();
+          showBanner('BOSS : NECROMANCIEN!', '#ff66c4', 2.6);
+          addScreenShake(2.5);
+        } else if (Math.hypot(loc.x - player.x, loc.y - player.y) < 240) {
+          SFX.tombRumble();
+        }
+
+        announcers.push({ tomb: loc.tomb, x: loc.x, y: loc.y, timer: kind === 'boss' ? 1.1 : 0.75, dirtAccum: 0, kind });
+      }
+
+      let nextSkelId = 1;
+      function spawnSkeletonAt(x, y, kind = 'normal') {
+        const dirtCol = kind === 'boss' ? '#9e4aff' : '#6b5839';
+        for (let i = 0; i < (kind === 'boss' ? 24 : 14); i++) {
+          const ang = randRange(-Math.PI * 0.92, -Math.PI * 0.08);
+          spawnParticle(x + randRange(-5, 5), y, Math.cos(ang) * randRange(24, 72), Math.sin(ang) * randRange(24, 72) - 16, randRange(0.32, 0.58), i % 3 === 0 ? '#5b4a32' : dirtCol, i % 2 === 0 ? 2 : 1, 150);
+        }
+
+        const scaleHp = Math.floor(elapsedTime / 22);
+        let maxHp = 50 + scaleHp * 9;
+        let speed = 27;
+        let damage = 9;
+        let range = 11;
+        let radius = 4;
+        let knockResist = 1.0;
+
+        if (kind === 'archer') {
+          maxHp = 40 + scaleHp * 7;
+          speed = 24;
+          damage = 8;
+        } else if (kind === 'colosse') {
+          maxHp = 135 + scaleHp * 22;
+          speed = 18;
+          damage = 15;
+          range = 14;
+          radius = 6;
+          knockResist = 0.35;
+        } else if (kind === 'boss') {
+          bossCount++;
+          maxHp = 420 + (bossCount - 1) * 240;
+          speed = 22;
+          damage = 16;
+          range = 15;
+          radius = 6;
+          knockResist = 0.2;
+        }
+
+        skeletons.push({
+          id: nextSkelId++, kind, x, y, z: 0, vz: 0,
+          wasLevitated: false, levitateCfg: null, inAntigrav: false, inBlackHole: false,
+          hp: maxHp, maxHp, speed, damage, range, radius, knockResist,
+          emergeTimer: 0.3, attackCooldown: 0.5, shootTimer: kind === 'boss' ? 2.2 : 1.6, summonTimer: 6.5,
+          hitFlashTimer: 0, freezeTimer: 0, burnTimer: 0, burnTickTimer: 0, wetTimer: 0,
+          emberAccum: 0, knockTimer: 0, knockVx: 0, knockVy: 0, knockWallHit: false,
+          walkPhase: Math.random() * Math.PI * 2, dead: false
+        });
+      }
+
+      function getCombatTargets() {
+        if (gameMode === '1v1') return (rival && !rival.dead) ? [rival] : [];
+        return skeletons;
+      }
+
+      function winDuel() {
+        duelScorePlayer++;
+        gameState = 'victoire';
+        deathLockTimer = 0.45;
+        mouseDown = false;
+        joystick.active = false;
+        touchAim.active = false;
+        SFX.bossDie();
+        addScreenShake(4.2);
+        syncCursorClass();
+
+        if (rival) {
+          for (let i = 0; i < 36; i++) {
+            const ang = randRange(0, Math.PI * 2);
+            spawnParticle(rival.x, rival.y - 8, Math.cos(ang) * randRange(25, 115), Math.sin(ang) * randRange(25, 115), randRange(0.45, 0.9), i % 2 === 0 ? '#ffd56a' : '#ff4d6d', i % 3 === 0 ? 3 : 2, 0);
+          }
+        }
+      }
+
+      function damageSkeleton(sk, amount, numberColor) {
+        if (sk.dead || amount <= 0) return;
+        if (sk.kind === 'rival' && sk.invulnTimer > 0) return;
+        sk.hitFlashTimer = 0.09;
+        spawnDamageNumber(sk.x, sk.y - (sk.kind === 'boss' || sk.kind === 'colosse' ? 18 : 14) - sk.z, Math.round(amount), numberColor);
+        // En 1V1 en ligne, le joueur distant gère sa propre vie autoritaire et envoie 'dead' à 0 PV
+        if (sk.kind === 'rival' && pvpMode === 'online') return;
+        sk.hp -= amount;
+
+        if (sk.hp <= 0) {
+          sk.dead = true;
+          if (sk.kind === 'rival') {
+            winDuel();
+            return;
+          }
+          kills += (sk.kind === 'boss' ? 5 : (sk.kind === 'colosse' ? 2 : 1));
+          addScreenShake(sk.kind === 'boss' ? 4.5 : (sk.kind === 'colosse' ? 2.2 : 1.1));
+
+          if (sk.kind === 'boss') {
+            SFX.bossDie();
+            player.hp = Math.min(player.maxHp, player.hp + 35);
+            spawnDamageNumber(player.x, player.y - 18, '+35 VIE', '#7dff9b');
+            showBanner('NECROMANCIEN VAINCU!', '#ffd56a', 2.4);
+            spawnOrb(sk.x, sk.y, 'ether');
+          } else {
+            SFX.skelDeath();
+            if (sk.kind === 'colosse') {
+              spawnOrb(sk.x, sk.y, Math.random() < 0.55 ? 'heart' : 'ether');
+            } else if (Math.random() < 0.14) {
+              spawnOrb(sk.x, sk.y, Math.random() < 0.6 ? 'heart' : 'ether');
+            }
+          }
+
+          const boneCount = sk.kind === 'boss' ? 30 : (sk.kind === 'colosse' ? 22 : 16);
+          for (let i = 0; i < boneCount; i++) {
+            const ang = randRange(0, Math.PI * 2);
+            const spd = randRange(28, 95);
+            spawnParticle(sk.x, sk.y - 6 - sk.z, Math.cos(ang) * spd, Math.sin(ang) * spd - 22, randRange(0.35, 0.65), sk.kind === 'boss' && i % 2 === 0 ? '#ff66c4' : '#e8e8d8', Math.random() < 0.35 ? 2 : 1, 140);
+          }
+          for (let i = 0; i < 7; i++) {
+            const ang = randRange(0, Math.PI * 2);
+            spawnParticle(sk.x, sk.y - 6 - sk.z, Math.cos(ang) * randRange(20, 68), Math.sin(ang) * randRange(20, 68) - 18, randRange(0.42, 0.72), '#aeae9c', 3, 155);
+          }
+        }
+      }
+
+      function hurtPlayer(dmg) {
+        if (player.invulnTimer > 0) return;
+        player.hp = Math.max(0, player.hp - dmg);
+        player.invulnTimer = 0.55;
+        addScreenShake(2.4);
+        SFX.playerHurt();
+        spawnDamageNumber(player.x, player.y - 16, dmg, '#ff7878');
+        if (player.hp <= 0) killPlayer();
+      }
+
+      function killPlayer() {
+        gameState = 'mort';
+        deathLockTimer = 0.35;
+        mouseDown = false;
+        joystick.active = false;
+        touchAim.active = false;
+        if (gameMode === '1v1') {
+          duelScoreRival++;
+          isNewRecord = false;
+          if (pvpMode === 'online') PvPNet.broadcast({ t: 'dead' });
+        } else {
+          isNewRecord = saveRecordsIfBeaten(elapsedTime, kills);
+        }
+        SFX.playerDeath();
+        syncCursorClass();
+
+        const cfg = getActiveSpellConfig();
+        for (let i = 0; i < 24; i++) {
+          const ang = randRange(0, Math.PI * 2);
+          spawnParticle(player.x, player.y - 8, Math.cos(ang) * randRange(20, 85), Math.sin(ang) * randRange(20, 85), randRange(0.45, 0.9), i % 2 === 0 ? '#ff5c5c' : cfg.colorHot, i % 3 === 0 ? 3 : 2, 0);
+        }
+      }
+
+      function distToVerticalSegment(px, py, segX, yTop, yBot) {
+        return Math.hypot(px - segX, py - clamp(py, yTop, yBot));
+      }
+
+      function updateRival(dt) {
+        if (!rival || rival.dead) return;
+        const r = rival;
+
+        r.mana = Math.min(r.maxMana, r.mana + 55 * dt);
+        r.stamina = Math.min(r.maxStamina, r.stamina + 24 * dt);
+        if (r.invulnTimer > 0) r.invulnTimer -= dt;
+        if (r.hitFlashTimer > 0) r.hitFlashTimer -= dt;
+        if (r.dashCooldown > 0) r.dashCooldown -= dt;
+        if (r.castCooldown > 0) r.castCooldown -= dt;
+        if (r.freezeTimer > 0) r.freezeTimer -= dt;
+        if (r.wetTimer > 0) r.wetTimer -= dt;
+
+        // Retombée Antigravité -> dégâts de chute !
+        if (!r.inAntigrav && r.z > 0) {
+          r.vz += 270 * dt;
+          r.z -= r.vz * dt;
+          if (r.z <= 0) {
+            r.z = 0; r.vz = 0;
+            if (r.wasLevitated) {
+              const lcfg = r.levitateCfg;
+              r.wasLevitated = false; r.levitateCfg = null;
+              SFX.antigravSlam();
+              addScreenShake(1.6);
+              damageSkeleton(r, lcfg ? (20 + (lcfg.count - 1) * 5) : 20, lcfg ? lcfg.colorHot : '#ebd4ff');
+              if (r.dead) return;
+            }
+          }
+        }
+
+        // Brûlure
+        if (r.burnTimer > 0) {
+          r.burnTimer -= dt; r.burnTickTimer -= dt; r.emberAccum += dt * 15;
+          while (r.emberAccum >= 1) {
+            r.emberAccum -= 1;
+            spawnParticle(r.x + randRange(-3.5, 3.5), r.y - randRange(4, 14) - r.z, randRange(-8, 8), randRange(-26, -12), 0.35, Math.random() < 0.55 ? '#ff7a3c' : '#ffd56a', 1, -22);
+          }
+          if (r.burnTickTimer <= 0) {
+            r.burnTickTimer += 0.5;
+            damageSkeleton(r, 5, '#ffd56a');
+            if (r.dead) return;
+          }
+        }
+
+        // Orbes ramassés par le Rival
+        for (let i = orbs.length - 1; i >= 0; i--) {
+          if (Math.hypot(r.x - orbs[i].x, (r.y - 4) - orbs[i].y) <= 13) {
+            if (orbs[i].type === 'heart') {
+              r.hp = Math.min(r.maxHp, r.hp + 20);
+              spawnDamageNumber(r.x, r.y - 18, '+20', '#7dff9b');
+            } else {
+              r.mana = r.maxMana;
+              r.stamina = r.maxStamina;
+            }
+            orbs.splice(i, 1);
+          }
+        }
+
+        const dxP = player.x - r.x;
+        const dyP = player.y - r.y;
+        const distP = Math.hypot(dxP, dyP) || 1;
+        r.facing = dxP >= 0 ? 1 : -1;
+
+        // Esquive IA (Dash si un projectile du joueur arrive tout près !)
+        if (r.dashCooldown <= 0 && r.dashTimer <= 0 && r.stamina >= 25 && !r.inAntigrav && !r.inBlackHole) {
+          for (let i = 0; i < projectiles.length; i++) {
+            const pr = projectiles[i];
+            const d = Math.hypot(pr.x - r.x, pr.y - (r.y - 8));
+            if (d < 34) {
+              // Dash perpendiculaire à la trajectoire du projectile
+              const pLen = Math.hypot(pr.vx, pr.vy) || 1;
+              const side = Math.random() < 0.5 ? 1 : -1;
+              r.dashVx = (-pr.vy / pLen) * 235 * side;
+              r.dashVy = (pr.vx / pLen) * 235 * side;
+              r.dashTimer = 0.14;
+              r.dashCooldown = 0.95;
+              r.invulnTimer = 0.18;
+              r.stamina -= 25;
+              SFX.dash();
+              break;
+            }
+          }
+        }
+
+        const knockDamp = Math.pow(0.86, dt * 60);
+        if (r.dashTimer > 0) {
+          r.dashTimer -= dt;
+          r.x += r.dashVx * dt;
+          r.y += r.dashVy * dt;
+          r.isMoving = true;
+          dashGhosts.push({ x: r.x, y: r.y, facing: r.facing, isRival: true, vie: 0.18, vieMax: 0.18 });
+        } else if (r.knockTimer > 0) {
+          r.knockTimer -= dt;
+          r.x += r.knockVx * dt;
+          r.y += r.knockVy * dt;
+          r.knockVx *= knockDamp;
+          r.knockVy *= knockDamp;
+        } else if (!r.inAntigrav && !r.inBlackHole && r.z <= 0) {
+          r.aiStrafeTimer -= dt;
+          if (r.aiStrafeTimer <= 0) {
+            r.aiStrafeTimer = randRange(1.1, 2.2);
+            r.aiStrafeDir = Math.random() < 0.5 ? -1 : 1;
+          }
+          const spd = r.speed * (r.freezeTimer > 0 ? 0.45 : 1);
+          const nx = dxP / distP, ny = dyP / distP;
+          let mx = -ny * r.aiStrafeDir * 0.85;
+          let my = nx * r.aiStrafeDir * 0.85;
+          if (distP > 130) { mx += nx * 0.9; my += ny * 0.9; }
+          else if (distP < 62) { mx -= nx * 0.95; my -= ny * 0.95; }
+          const mLen = Math.hypot(mx, my) || 1;
+          r.x += (mx / mLen) * spd * dt;
+          r.y += (my / mLen) * spd * dt;
+          r.isMoving = true;
+          r.walkAnim += dt * 8.5;
+        }
+
+        const hitWall = resolveWorldAndPropCollisions(r, r.radius);
+        if (hitWall && r.knockTimer > 0 && !r.knockWallHit && Math.hypot(r.knockVx, r.knockVy) > 75) {
+          r.knockWallHit = true;
+          damageSkeleton(r, 7, '#9fc4ff');
+          if (r.dead) return;
+        }
+
+        // Changement de sort + Tir du Sorcier Rival
+        r.spellSwitchTimer -= dt;
+        if (r.spellSwitchTimer <= 0) {
+          r.spellSwitchTimer = randRange(1.8, 3.2);
+          r.activeSpellIdx = Math.floor(Math.random() * SPELLS.length);
+        }
+
+        if (r.castCooldown <= 0 && !r.inAntigrav && !r.inBlackHole && r.z <= 2 && distP < 240) {
+          const sp = SPELLS[r.activeSpellIdx];
+          const sx = r.x + r.facing * 6;
+          const sy = r.y - 9;
+          const baseAng = Math.atan2((player.y - 7) - sy, player.x - sx);
+          r.castCooldown = randRange(0.75, 1.25) * (r.freezeTimer > 0 ? 1.4 : 1);
+          SFX.arrowShoot();
+
+          // Vent (7) ou rafale de 3 tirs en éventail
+          const angles = (r.activeSpellIdx === 7 || r.activeSpellIdx === 5) ? [-0.22, 0, 0.22] : [0];
+          const spd = clamp(sp.speed * 0.72, 95, 165);
+          const dmg = r.activeSpellIdx === 0 ? 14 : (r.activeSpellIdx === 6 ? 15 : 11);
+
+          for (let aIdx = 0; aIdx < angles.length; aIdx++) {
+            const a = baseAng + angles[aIdx];
+            enemyProjectiles.push({
+              x: sx, y: sy,
+              vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              radius: sp.radius,
+              damage: dmg,
+              color: sp.colorMain,
+              core: sp.colorHot,
+              life: 2.0
+            });
+          }
+        }
+      }
+
+      function updateGame(dt) {
+        elapsedTime += dt;
+        if (bannerTimer > 0) bannerTimer -= dt;
+
+        if (player.etherTimer > 0) {
+          player.etherTimer -= dt;
+          player.mana = player.maxMana;
+          if (Math.random() < 0.35) {
+            spawnParticle(player.x + randRange(-5, 5), player.y - randRange(2, 14), randRange(-8, 8), randRange(-18, -8), 0.32, '#4ae3ff', 1, -15);
+          }
+        } else {
+          player.mana = Math.min(player.maxMana, player.mana + player.manaRegen * dt);
+        }
+
+        if (player.castCooldown > 0) player.castCooldown -= dt;
+        if (player.invulnTimer > 0) player.invulnTimer -= dt;
+        if (player.castFaceTimer > 0) player.castFaceTimer -= dt;
+        if (player.dashCooldown > 0) player.dashCooldown -= dt;
+        if (player.staminaRegenDelay > 0) {
+          player.staminaRegenDelay -= dt;
+        } else {
+          player.stamina = Math.min(player.maxStamina, player.stamina + player.staminaRegen * dt);
+        }
+
+        // Mouvement ou Dash
+        if (player.dashTimer > 0) {
+          player.dashTimer -= dt;
+          player.x += player.dashVx * dt;
+          player.y += player.dashVy * dt;
+          player.isMoving = true;
+          player.dashGhostAccum += dt * 36;
+          while (player.dashGhostAccum >= 1) {
+            player.dashGhostAccum -= 1;
+            dashGhosts.push({ x: player.x, y: player.y, facing: player.facing, frame: 1, vie: 0.2, vieMax: 0.2 });
+          }
+        } else {
+          let moveX = 0, moveY = 0;
+          if (keysDown.has('KeyW') || keysDown.has('KeyZ') || keysDown.has('ArrowUp')) moveY -= 1;
+          if (keysDown.has('KeyS') || keysDown.has('ArrowDown')) moveY += 1;
+          if (keysDown.has('KeyA') || keysDown.has('KeyQ') || keysDown.has('ArrowLeft')) moveX -= 1;
+          if (keysDown.has('KeyD') || keysDown.has('ArrowRight')) moveX += 1;
+
+          if (joystick.active && (joystick.dx !== 0 || joystick.dy !== 0)) {
+            moveX = joystick.dx; moveY = joystick.dy;
+          } else if (moveX !== 0 || moveY !== 0) {
+            const mLen = Math.hypot(moveX, moveY);
+            moveX /= mLen; moveY /= mLen;
+          }
+
+          player.isMoving = (moveX !== 0 || moveY !== 0);
+          if (player.isMoving) {
+            player.x += moveX * player.speed * dt;
+            player.y += moveY * player.speed * dt;
+            player.walkAnim += dt * 8.5;
+            if (player.castFaceTimer <= 0) {
+              if (moveX < -0.05) player.facing = -1;
+              else if (moveX > 0.05) player.facing = 1;
+            }
+            player.dustTimer -= dt;
+            if (player.dustTimer <= 0) {
+              player.dustTimer += 0.111;
+              spawnParticle(player.x + randRange(-2.5, 2.5), player.y - 1, -moveX * randRange(6, 15) + randRange(-5, 5), -randRange(4, 12), randRange(0.24, 0.36), Math.random() < 0.5 ? '#62ab55' : '#36702f', Math.random() < 0.7 ? 1 : 2, 0);
+            }
+          } else {
+            player.walkAnim = 0;
+            player.dustTimer = 0;
+          }
+        }
+
+        resolveWorldAndPropCollisions(player, player.radius);
+
+        for (let i = dashGhosts.length - 1; i >= 0; i--) {
+          dashGhosts[i].vie -= dt;
+          if (dashGhosts[i].vie <= 0) dashGhosts.splice(i, 1);
+        }
+
+        if (touchAim.active) tryCastSpell(camera.x + touchAim.screenX, camera.y + touchAim.screenY);
+        else if (mouseDown) tryCastSpell(camera.x + mouseScreenX, camera.y + mouseScreenY);
+
+        // Apparitions en mode Survie vs Duel 1V1 (En ligne ou IA)
+        if (gameMode === '1v1') {
+          if (pvpMode === 'online') {
+            if (rival && !rival.dead) {
+              const sm = Math.min(1, dt * 16);
+              rival.x += (rival.netX - rival.x) * sm;
+              rival.y += (rival.netY - rival.y) * sm;
+              rival.z += (rival.netZ - rival.z) * sm;
+              if (rival.hitFlashTimer > 0) rival.hitFlashTimer -= dt;
+              if (rival.burnTimer > 0) rival.burnTimer -= dt;
+              if (rival.freezeTimer > 0) rival.freezeTimer -= dt;
+            }
+            pvpSyncAccum += dt;
+            if (pvpSyncAccum >= 0.05) {
+              pvpSyncAccum = 0;
+              PvPNet.broadcast({
+                t: 'st',
+                x: Math.round(player.x),
+                y: Math.round(player.y),
+                z: Math.round(player.z || 0),
+                f: player.facing,
+                m: player.isMoving ? 1 : 0,
+                wa: Number(player.walkAnim.toFixed(2)),
+                hp: Math.round(player.hp),
+                maxHp: player.maxHp,
+                sp: fusedSpells[0] || 0,
+                brn: 0,
+                frz: 0
+              });
+            }
+          } else {
+            duelOrbTimer -= dt;
+            if (duelOrbTimer <= 0 && orbs.length < 2) {
+              duelOrbTimer = 15;
+              spawnOrb(WORLD_W / 2 + randRange(-95, 95), WORLD_H / 2 + randRange(-65, 65), Math.random() < 0.55 ? 'heart' : 'ether');
+            }
+            updateRival(dt);
+            if (gameState !== 'jeu') return;
+          }
+        } else {
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) {
+            triggerAnnouncer();
+            spawnTimer = Math.max(0.55, 2.9 - elapsedTime * 0.034);
+          }
+          if (elapsedTime >= nextBossTime) {
+            nextBossTime += 120;
+            const hasBoss = skeletons.some((s) => !s.dead && s.kind === 'boss') || announcers.some((a) => a.kind === 'boss');
+            if (!hasBoss) triggerAnnouncer('boss');
+          }
+        }
+
+        for (let i = 0; i < props.length; i++) props[i].shakeX = 0;
+        for (let i = announcers.length - 1; i >= 0; i--) {
+          const an = announcers[i];
+          an.timer -= dt;
+          if (an.tomb) an.tomb.shakeX = Math.random() < 0.5 ? -1 : 1;
+          an.dirtAccum += dt * (an.kind === 'boss' ? 36 : 24);
+          while (an.dirtAccum >= 1) {
+            an.dirtAccum -= 1;
+            spawnParticle(an.x + randRange(-5, 5), an.y - 1, randRange(-24, 24), randRange(-55, -24), randRange(0.28, 0.48), an.kind === 'boss' ? '#b46cff' : '#6b5839', Math.random() < 0.45 ? 2 : 1, 145);
+          }
+          if (an.timer <= 0) {
+            if (an.tomb) an.tomb.shakeX = 0;
+            spawnSkeletonAt(an.x, an.y, an.kind);
+            announcers.splice(i, 1);
+          }
+        }
+
+        // Orbes au sol (Cœur / Éclat d'Éther)
+        for (let i = orbs.length - 1; i >= 0; i--) {
+          const orb = orbs[i];
+          orb.vie -= dt;
+          if (Math.hypot(player.x - orb.x, (player.y - 4) - orb.y) <= 13) {
+            if (orb.type === 'heart') {
+              player.hp = Math.min(player.maxHp, player.hp + 20);
+              SFX.pickup(false);
+              spawnDamageNumber(player.x, player.y - 18, '+20 VIE', '#7dff9b');
+            } else {
+              player.etherTimer = 4.5;
+              player.mana = player.maxMana;
+              SFX.pickup(true);
+              spawnDamageNumber(player.x, player.y - 18, 'MANA INFINI!', '#4ae3ff');
+            }
+            for (let p = 0; p < 10; p++) {
+              const ang = randRange(0, Math.PI * 2);
+              spawnParticle(orb.x, orb.y, Math.cos(ang) * 40, Math.sin(ang) * 40, 0.3, orb.type === 'heart' ? '#ff4d6d' : '#4ae3ff', 2, 0);
+            }
+            orbs.splice(i, 1);
+            continue;
+          }
+          if (orb.vie <= 0) orbs.splice(i, 1);
+        }
+
+        // Projectiles du joueur
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const pr = projectiles[i];
+          const cfg = pr.cfg;
+          pr.x += pr.vx * dt;
+          pr.y += pr.vy * dt;
+          pr.life -= dt;
+
+          spawnParticle(pr.x + randRange(-1.5, 1.5), pr.y + randRange(-1.5, 1.5), randRange(-10, 10), randRange(-10, 10), randRange(0.14, 0.25), cfg.colors[Math.floor(Math.random() * cfg.colors.length)], Math.random() < 0.65 ? 1 : 2, 0);
+
+          let removeProj = false;
+          if (pr.x - cfg.radius < BORDER || pr.x + cfg.radius > WORLD_W - BORDER || pr.y - cfg.radius < BORDER || pr.y + cfg.radius > WORLD_H - BORDER) removeProj = true;
+
+          if (!removeProj) {
+            for (let j = 0; j < props.length; j++) {
+              const ob = props[j];
+              if (Math.hypot(pr.x - ob.x, pr.y - (ob.y - ob.colOffset - 1)) < ob.radius + cfg.radius * 0.75) { removeProj = true; break; }
+            }
+          }
+
+          if (!removeProj && cfg.hasWind) {
+            // Les lames de Vent vert détruisent les flèches d'archers et orbes du Boss !
+            for (let epIdx = enemyProjectiles.length - 1; epIdx >= 0; epIdx--) {
+              const ep = enemyProjectiles[epIdx];
+              if (Math.hypot(pr.x - ep.x, pr.y - ep.y) < cfg.radius + ep.radius + 5) {
+                for (let p = 0; p < 5; p++) spawnParticle(ep.x, ep.y, randRange(-40, 40), randRange(-40, 40), 0.22, '#4ef27a', 2, 0);
+                enemyProjectiles.splice(epIdx, 1);
+              }
+            }
+          }
+
+          if (!removeProj && !cfg.hasBlackHole) {
+            const targets = getCombatTargets();
+            for (let j = 0; j < targets.length; j++) {
+              const sk = targets[j];
+              if (sk.dead || pr.hitIds.has(sk.id)) continue;
+              if (sk.kind === 'rival' && sk.invulnTimer > 0) continue;
+              const hitH = (sk.kind === 'boss' || sk.kind === 'colosse') ? 16 : 14;
+              if (distToVerticalSegment(pr.x, pr.y, sk.x, sk.y - hitH - sk.z, sk.y - 2 - sk.z) < sk.radius + 1 + cfg.radius) {
+                pr.hitIds.add(sk.id);
+                if (cfg.hasAntigrav) {
+                  damageSkeleton(sk, cfg.damage, cfg.colorHot);
+                  openAntigravField(pr.x, pr.y + 4, cfg);
+                  removeProj = true;
+                  break;
+                } else {
+                  applyProjectileHit(pr, sk);
+                  pr.pierceLeft--;
+                  if (pr.pierceLeft <= 0) { removeProj = true; break; }
+                }
+              }
+            }
+          }
+
+          if (removeProj || pr.life <= 0) {
+            if (cfg.hasBlackHole) openBlackHole(pr.x, pr.y + 4, cfg);
+            else if (cfg.hasAntigrav && (!removeProj || pr.hitIds.size === 0)) openAntigravField(pr.x, pr.y + 4, cfg);
+            else burstProjectile(pr);
+            projectiles.splice(i, 1);
+          }
+        }
+
+        // Projectiles ennemis (flèches d'Archers & orbes du Boss — bloqués par les arbres/rochers !)
+        for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
+          const ep = enemyProjectiles[i];
+          ep.x += ep.vx * dt;
+          ep.y += ep.vy * dt;
+          ep.life -= dt;
+
+          let removeEp = ep.life <= 0 || ep.x < BORDER || ep.x > WORLD_W - BORDER || ep.y < BORDER || ep.y > WORLD_H - BORDER;
+          if (!removeEp) {
+            for (let j = 0; j < props.length; j++) {
+              const ob = props[j];
+              if (Math.hypot(ep.x - ob.x, ep.y - (ob.y - ob.colOffset - 1)) < ob.radius + ep.radius) {
+                removeEp = true;
+                for (let p = 0; p < 4; p++) spawnParticle(ep.x, ep.y, randRange(-30, 30), randRange(-30, 30), 0.22, ep.color, 1, 0);
+                break;
+              }
+            }
+          }
+          if (!removeEp && player.invulnTimer <= 0 && distToVerticalSegment(ep.x, ep.y, player.x, player.y - 12, player.y - 2) < 4.5 + ep.radius) {
+            removeEp = true;
+            hurtPlayer(ep.damage);
+            if (gameState !== 'jeu') return;
+          }
+          if (removeEp) enemyProjectiles.splice(i, 1);
+        }
+
+        // Champs Antigravité & Trous Noirs
+        const allTargets = getCombatTargets();
+        for (let i = 0; i < allTargets.length; i++) { allTargets[i].inAntigrav = false; allTargets[i].inBlackHole = false; }
+
+        for (let i = antigravFields.length - 1; i >= 0; i--) {
+          const ag = antigravFields[i];
+          const cfg = ag.cfg;
+          ag.vie -= dt; ag.zapTimer -= dt;
+          ag.particleAccum += dt * (18 + cfg.count * 4);
+          while (ag.particleAccum >= 1) {
+            ag.particleAccum -= 1;
+            const ang = randRange(0, Math.PI * 2), r = Math.sqrt(Math.random()) * ag.radius;
+            spawnParticle(ag.x + Math.cos(ang) * r, ag.y + Math.sin(ang) * r * 0.65, randRange(-4, 4), randRange(-34, -16), randRange(0.32, 0.55), cfg.colors[Math.floor(Math.random() * cfg.colors.length)], Math.random() < 0.6 ? 1 : 2, -26);
+          }
+
+          const lifted = [];
+          for (let j = 0; j < allTargets.length; j++) {
+            const sk = allTargets[j];
+            if (sk.dead || (sk.emergeTimer && sk.emergeTimer > 0)) continue;
+            const dx = ag.x - sk.x, dy = ag.y - sk.y, dist = Math.hypot(dx, dy);
+            if (dist <= ag.radius) {
+              sk.inAntigrav = true;
+              sk.wasLevitated = true;
+              sk.levitateCfg = cfg;
+              const maxZ = sk.kind === 'boss' ? 8 : 14;
+              const targetZ = maxZ + Math.sin(totalAnimTime * 5 + sk.walkPhase) * 2.5;
+              sk.z += (targetZ - sk.z) * Math.min(1, dt * 8);
+              sk.vz = 0;
+              if (dist > 6 && sk.knockTimer <= 0) { sk.x += (dx / dist) * 16 * dt; sk.y += (dy / dist) * 16 * dt; }
+              if (cfg.hasFire) { sk.burnTimer = Math.max(sk.burnTimer, 2.2); if (sk.burnTickTimer <= 0) sk.burnTickTimer = 0.5; }
+              if (cfg.hasIce) sk.freezeTimer = Math.max(sk.freezeTimer, 2.2);
+              if (cfg.hasWater) sk.wetTimer = Math.max(sk.wetTimer, 2.2);
+              lifted.push(sk);
+            }
+          }
+          if (cfg.hasLightning && ag.zapTimer <= 0 && lifted.length > 0) {
+            ag.zapTimer = 0.42;
+            SFX.chainZap();
+            for (let k = 0; k < lifted.length; k++) {
+              spawnLightningArc(ag.x, ag.y - 16, lifted[k].x, lifted[k].y - 7 - lifted[k].z, '#ffe85c');
+              damageSkeleton(lifted[k], 10 + cfg.count * 2, '#ffe85c');
+            }
+          }
+          if (ag.vie <= 0) antigravFields.splice(i, 1);
+        }
+
+        for (let i = blackHoles.length - 1; i >= 0; i--) {
+          const bh = blackHoles[i];
+          const cfg = bh.cfg;
+          bh.angle += dt * (7 + cfg.count);
+          if (!bh.imploding) {
+            bh.vie -= dt; bh.zapTimer -= dt;
+            bh.particleAccum += dt * (34 + cfg.count * 7);
+            while (bh.particleAccum >= 1) {
+              bh.particleAccum -= 1;
+              const ang = randRange(0, Math.PI * 2), dist = randRange(14, bh.pullRadius), pullSpd = randRange(58, 102);
+              spawnParticle(bh.x + Math.cos(ang) * dist, bh.y + Math.sin(ang) * dist * 0.72, -Math.cos(ang) * pullSpd - Math.sin(ang) * 28, -Math.sin(ang) * pullSpd * 0.72 + Math.cos(ang) * 18, randRange(0.22, 0.40), cfg.colors[Math.floor(Math.random() * cfg.colors.length)], Math.random() < 0.7 ? 1 : 2, 0);
+            }
+
+            const pulled = [];
+            for (let j = 0; j < allTargets.length; j++) {
+              const sk = allTargets[j];
+              if (sk.dead || (sk.emergeTimer && sk.emergeTimer > 0)) continue;
+              const dx = bh.x - sk.x, dy = bh.y - sk.y, dist = Math.hypot(dx, dy);
+              if (dist <= bh.pullRadius) {
+                sk.inBlackHole = true;
+                pulled.push(sk);
+                if (dist > 3) {
+                  const nx = dx / dist, ny = dy / dist;
+                  const mult = (cfg.hasWater ? 1.35 : 1.0) * (sk.kind === 'boss' ? 0.55 : 1.0);
+                  const strength = (56 + (1 - dist / bh.pullRadius) * 74) * mult;
+                  sk.x += (nx * strength - ny * 22) * dt;
+                  sk.y += (ny * strength + nx * 22) * dt;
+                }
+                if (cfg.hasAntigrav) {
+                  sk.inAntigrav = true;
+                  sk.z += ((12 + Math.sin(totalAnimTime * 8 + sk.walkPhase) * 3) - sk.z) * Math.min(1, dt * 8);
+                }
+                if (cfg.hasFire) { sk.burnTimer = Math.max(sk.burnTimer, 2.0); if (sk.burnTickTimer <= 0) sk.burnTickTimer = 0.5; }
+                if (cfg.hasIce) sk.freezeTimer = Math.max(sk.freezeTimer, 2.0);
+                if (cfg.hasWater) sk.wetTimer = Math.max(sk.wetTimer, 2.0);
+              }
+            }
+
+            if (cfg.hasLightning && bh.zapTimer <= 0 && pulled.length > 0) {
+              bh.zapTimer = 0.36;
+              SFX.chainZap();
+              for (let k = 0; k < Math.min(3, pulled.length); k++) {
+                spawnLightningArc(bh.x, bh.y - 4, pulled[k].x, pulled[k].y - 7 - pulled[k].z, '#ffe85c');
+                damageSkeleton(pulled[k], 10 + cfg.count * 2, '#ffe85c');
+              }
+            }
+
+            if (bh.vie <= 0) {
+              bh.imploding = true;
+              bh.flashTimer = cfg.count >= 5 ? 0.14 : 0.08;
+              triggerBlackHoleImplosion(bh);
+            }
+          } else {
+            bh.flashTimer -= dt;
+            if (bh.flashTimer <= 0) blackHoles.splice(i, 1);
+          }
+        }
+
+        for (let i = lightningArcs.length - 1; i >= 0; i--) {
+          lightningArcs[i].vie -= dt;
+          if (lightningArcs[i].vie <= 0) lightningArcs.splice(i, 1);
+        }
+
+        // Squelettes (Normal, Archer, Colosse, Boss)
+        const knockDamp = Math.pow(0.86, dt * 60);
+        for (let i = skeletons.length - 1; i >= 0; i--) {
+          const sk = skeletons[i];
+          if (sk.dead) { skeletons.splice(i, 1); continue; }
+
+          if (sk.emergeTimer > 0) sk.emergeTimer = Math.max(0, sk.emergeTimer - dt);
+          if (sk.hitFlashTimer > 0) sk.hitFlashTimer -= dt;
+          if (sk.attackCooldown > 0) sk.attackCooldown -= dt;
+          if (sk.freezeTimer > 0) sk.freezeTimer -= dt;
+          if (sk.wetTimer > 0) sk.wetTimer -= dt;
+
+          if (!sk.inAntigrav && sk.z > 0) {
+            sk.vz += 270 * dt;
+            sk.z -= sk.vz * dt;
+            if (sk.z <= 0) {
+              sk.z = 0; sk.vz = 0;
+              if (sk.wasLevitated) {
+                const lcfg = sk.levitateCfg;
+                sk.wasLevitated = false; sk.levitateCfg = null;
+                SFX.antigravSlam();
+                addScreenShake(lcfg && lcfg.count >= 2 ? 1.8 : 1.2);
+                const slamDmg = lcfg ? (22 + (lcfg.count - 1) * 7) : 22;
+                for (let d = 0; d < 10; d++) {
+                  const ang = randRange(0, Math.PI * 2);
+                  spawnParticle(sk.x, sk.y, Math.cos(ang) * randRange(20, 52), Math.sin(ang) * randRange(10, 26) - 12, 0.35, lcfg ? lcfg.colors[d % lcfg.colors.length] : '#ebd4ff', 2, 110);
+                }
+                damageSkeleton(sk, slamDmg, lcfg ? lcfg.colorHot : '#ebd4ff');
+                if (!sk.dead && lcfg) {
+                  if (lcfg.hasWater) {
+                    const ang = randRange(0, Math.PI * 2);
+                    sk.knockTimer = 0.35; sk.knockVx = Math.cos(ang) * 260 * sk.knockResist; sk.knockVy = Math.sin(ang) * 260 * sk.knockResist; sk.knockWallHit = false;
+                  }
+                  if (lcfg.hasFire) {
+                    for (let k = 0; k < skeletons.length; k++) {
+                      const o = skeletons[k];
+                      if (!o.dead && o !== sk && Math.hypot(o.x - sk.x, o.y - sk.y) <= 28) damageSkeleton(o, 14, '#ffd56a');
+                    }
+                  }
+                }
+                if (sk.dead) { skeletons.splice(i, 1); continue; }
+              }
+            }
+          }
+
+          if (sk.burnTimer > 0) {
+            sk.burnTimer -= dt; sk.burnTickTimer -= dt; sk.emberAccum += dt * 15;
+            while (sk.emberAccum >= 1) {
+              sk.emberAccum -= 1;
+              spawnParticle(sk.x + randRange(-3.5, 3.5), sk.y - randRange(4, 12) - sk.z, randRange(-8, 8), randRange(-26, -12), randRange(0.28, 0.48), Math.random() < 0.55 ? '#ff7a3c' : '#ffd56a', Math.random() < 0.7 ? 1 : 2, -22);
+            }
+            if (sk.burnTickTimer <= 0) {
+              sk.burnTickTimer += 0.5;
+              damageSkeleton(sk, 5, '#ffd56a');
+              if (sk.dead) { skeletons.splice(i, 1); continue; }
+            }
+          }
+
+          const dxP = player.x - sk.x, dyP = player.y - sk.y;
+          const distP = Math.hypot(dxP, dyP);
+
+          if (sk.knockTimer > 0) {
+            sk.knockTimer -= dt;
+            sk.x += sk.knockVx * dt; sk.y += sk.knockVy * dt;
+            sk.knockVx *= knockDamp; sk.knockVy *= knockDamp;
+          } else if (sk.emergeTimer <= 0 && !sk.inAntigrav && !sk.inBlackHole && sk.z <= 0) {
+            const spd = sk.speed * (sk.freezeTimer > 0 ? 0.45 : 1);
+            if (sk.kind === 'archer') {
+              if (distP > 85) { sk.x += (dxP / distP) * spd * dt; sk.y += (dyP / distP) * spd * dt; sk.walkPhase += dt * 8; }
+              else if (distP < 48 && distP > 0.5) { sk.x -= (dxP / distP) * spd * 0.7 * dt; sk.y -= (dyP / distP) * spd * 0.7 * dt; sk.walkPhase += dt * 8; }
+              sk.shootTimer -= dt * (sk.freezeTimer > 0 ? 0.5 : 1);
+              if (sk.shootTimer <= 0 && distP < 165) {
+                sk.shootTimer = 2.3;
+                const len = distP || 1;
+                SFX.arrowShoot();
+                enemyProjectiles.push({ x: sk.x, y: sk.y - 7, vx: (dxP / len) * 96, vy: (dyP / len) * 96, radius: 2, damage: 10, color: '#f0e8d0', core: '#ff5c5c', life: 2.2 });
+              }
+            } else {
+              if (distP > 0.5) {
+                sk.x += (dxP / distP) * spd * dt;
+                sk.y += (dyP / distP) * spd * dt;
+                sk.walkPhase += dt * (sk.freezeTimer > 0 ? 4.5 : 9.5);
+              }
+              if (sk.kind === 'boss') {
+                sk.shootTimer -= dt * (sk.freezeTimer > 0 ? 0.6 : 1);
+                if (sk.shootTimer <= 0 && distP < 210) {
+                  sk.shootTimer = 2.7;
+                  const baseAng = Math.atan2(dyP, dxP);
+                  const rays = 6;
+                  SFX.arrowShoot();
+                  for (let r = 0; r < rays; r++) {
+                    const a = baseAng + (r / rays) * Math.PI * 2;
+                    enemyProjectiles.push({ x: sk.x, y: sk.y - 9, vx: Math.cos(a) * 82, vy: Math.sin(a) * 82, radius: 3, damage: 12, color: '#b46cff', core: '#ff44cc', life: 2.5 });
+                  }
+                }
+                sk.summonTimer -= dt;
+                if (sk.summonTimer <= 0 && skeletons.length < 24) {
+                  sk.summonTimer = 7.5;
+                  spawnSkeletonAt(clamp(sk.x - 18, BORDER + 10, WORLD_W - BORDER - 10), clamp(sk.y + 8, BORDER + 10, WORLD_H - BORDER - 10), 'normal');
+                  spawnSkeletonAt(clamp(sk.x + 18, BORDER + 10, WORLD_W - BORDER - 10), clamp(sk.y + 8, BORDER + 10, WORLD_H - BORDER - 10), 'normal');
+                }
+              }
+            }
+          }
+
+          if (!sk.inBlackHole) {
+            for (let j = i - 1; j >= 0; j--) {
+              const other = skeletons[j];
+              if (other.dead || other.inBlackHole) continue;
+              let sdx = sk.x - other.x, sdy = sk.y - other.y;
+              let sdist = Math.hypot(sdx, sdy);
+              const minSep = sk.radius + other.radius - 0.5;
+              if (sdist < minSep) {
+                if (sdist < 0.001) { sdx = 1; sdy = 0; sdist = 1; }
+                const push = (minSep - sdist) * 0.5;
+                sk.x += (sdx / sdist) * push; sk.y += (sdy / sdist) * push;
+                other.x -= (sdx / sdist) * push; other.y -= (sdy / sdist) * push;
+              }
+            }
+          }
+
+          const hitWall = resolveWorldAndPropCollisions(sk, sk.radius);
+          if (hitWall && sk.knockTimer > 0 && !sk.knockWallHit && Math.hypot(sk.knockVx, sk.knockVy) > 75) {
+            sk.knockWallHit = true;
+            damageSkeleton(sk, 7, '#9fc4ff');
+            if (sk.dead) { skeletons.splice(i, 1); continue; }
+          }
+
+          if (sk.emergeTimer <= 0 && sk.attackCooldown <= 0 && sk.z <= 2 && !sk.inBlackHole) {
+            if (distP <= sk.range && player.invulnTimer <= 0) {
+              sk.attackCooldown = 1.05;
+              hurtPlayer(sk.damage);
+              if (gameState !== 'jeu') return;
+            }
+          }
+        }
+
+        for (let i = damageNumbers.length - 1; i >= 0; i--) {
+          damageNumbers[i].y -= 16 * dt;
+          damageNumbers[i].vie -= dt;
+          if (damageNumbers[i].vie <= 0) damageNumbers.splice(i, 1);
+        }
+
+        const targetCamX = clamp(player.x - VIEW_W / 2, 0, WORLD_W - VIEW_W);
+        const targetCamY = clamp(player.y - VIEW_H / 2, 0, WORLD_H - VIEW_H);
+        const lerp = Math.min(1, dt * 9);
+        camera.x = clamp(camera.x + (targetCamX - camera.x) * lerp, 0, WORLD_W - VIEW_W);
+        camera.y = clamp(camera.y + (targetCamY - camera.y) * lerp, 0, WORLD_H - VIEW_H);
+
+        if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - 10 * dt);
+        updateParticles(dt);
+      }
+
+      // =========================================================================
+      // 12. RENDU (MONDE, CYCLE JOUR/NUIT, HUD, BOSS, GRIMOIRE)
+      // =========================================================================
+      const renderList = [];
+
+      function formatTime(sec) {
+        const total = Math.max(0, Math.floor(sec));
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return m + ':' + (s < 10 ? '0' + s : s);
+      }
+
+      function renderDayNightTint() {
+        // En mode 1V1 on reste dans la clairière de jour ("juste on est dans la plaine")
+        if (gameMode === '1v1' || elapsedTime < 45) return;
+        let r = 0, g = 0, b = 0, a = 0;
+        if (elapsedTime < 90) {
+          const t = (elapsedTime - 45) / 45;
+          r = 46; g = 18; b = 34; a = t * 0.22;
+        } else if (elapsedTime < 150) {
+          const t = (elapsedTime - 90) / 60;
+          r = Math.round(46 * (1 - t) + 10 * t);
+          g = Math.round(18 * (1 - t) + 14 * t);
+          b = Math.round(34 * (1 - t) + 46 * t);
+          a = 0.22 + t * 0.13;
+        } else {
+          const t = clamp((elapsedTime - 150) / 45, 0, 1);
+          r = Math.round(10 * (1 - t) + 48 * t);
+          g = Math.round(14 * (1 - t) + 10 * t);
+          b = Math.round(46 * (1 - t) + 28 * t);
+          a = 0.35 + Math.sin(totalAnimTime * 1.5) * 0.03;
+        }
+        ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
+        ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      }
+
+      function renderWorld() {
+        let shakeX = 0, shakeY = 0;
+        if (!prefersReducedMotion && camera.shake > 0.15) {
+          shakeX = Math.round((Math.random() * 2 - 1) * camera.shake);
+          shakeY = Math.round((Math.random() * 2 - 1) * camera.shake);
+        }
+
+        const camX = clamp(Math.round(camera.x) + shakeX, 0, WORLD_W - VIEW_W);
+        const camY = clamp(Math.round(camera.y) + shakeY, 0, WORLD_H - VIEW_H);
+
+        ctx.drawImage(worldCanvas, camX, camY, VIEW_W, VIEW_H, 0, 0, VIEW_W, VIEW_H);
+
+        // Ombres au sol
+        if (gameState !== 'mort' || player.hp > 0) {
+          fillPixelEllipse(ctx, player.x - camX, player.y - camY - 1, 5, 2, 'rgba(8, 14, 10, 0.26)');
+        }
+        if (rival && !rival.dead) {
+          const rzFactor = clamp(1 - rival.z / 30, 0.45, 1);
+          fillPixelEllipse(ctx, rival.x - camX, rival.y - camY - 1, Math.max(2, Math.round(5 * rzFactor)), Math.max(1, Math.round(2 * rzFactor)), 'rgba(8, 14, 10, 0.26)');
+        }
+        for (let i = 0; i < skeletons.length; i++) {
+          const sk = skeletons[i];
+          const emergeAlpha = sk.emergeTimer > 0 ? (1 - sk.emergeTimer / 0.3) : 1;
+          const zFactor = clamp(1 - sk.z / 30, 0.45, 1);
+          const baseRx = (sk.kind === 'boss' || sk.kind === 'colosse') ? 7 : 5;
+          ctx.globalAlpha = emergeAlpha;
+          fillPixelEllipse(ctx, sk.x - camX, sk.y - camY - 1, Math.max(2, Math.round(baseRx * zFactor)), Math.max(1, Math.round(2 * zFactor)), 'rgba(8, 14, 10, 0.26)');
+        }
+        ctx.globalAlpha = 1;
+
+        // Fantômes de Dash
+        for (let i = 0; i < dashGhosts.length; i++) {
+          const g = dashGhosts[i];
+          ctx.globalAlpha = clamp(g.vie / g.vieMax, 0, 1) * 0.55;
+          const sp = g.isRival
+            ? (g.facing >= 0 ? SPRITES.rivGhostR[1] : SPRITES.rivGhostL[1])
+            : (g.facing >= 0 ? SPRITES.wizGhostR[1] : SPRITES.wizGhostL[1]);
+          ctx.drawImage(sp, Math.round(g.x - 6) - camX, Math.round(g.y - 17) - camY);
+        }
+        ctx.globalAlpha = 1;
+
+        // Orbes temporaires
+        for (let i = 0; i < orbs.length; i++) {
+          const orb = orbs[i];
+          if (orb.vie < 2.0 && (Math.floor(totalAnimTime * 12) % 2 === 0)) continue;
+          const bob = Math.round(Math.sin(totalAnimTime * 6 + orb.bobPhase) * 1.5);
+          const ox = Math.round(orb.x - 3) - camX;
+          const oy = Math.round(orb.y - 7 + bob) - camY;
+          fillPixelEllipse(ctx, orb.x - camX, orb.y - camY, 3, 1, 'rgba(8, 14, 10, 0.3)');
+          ctx.drawImage(orb.type === 'heart' ? SPRITES.heartOrb : SPRITES.etherOrb, ox, oy);
+        }
+
+        // Tri par profondeur
+        renderList.length = 0;
+        for (let i = 0; i < props.length; i++) {
+          const pr = props[i];
+          if (pr.x + 16 >= camX && pr.x - 16 <= camX + VIEW_W && pr.y + 8 >= camY && pr.y - 24 <= camY + VIEW_H) {
+            renderList.push({ kind: 'prop', y: pr.y, ref: pr });
+          }
+        }
+        for (let i = 0; i < skeletons.length; i++) renderList.push({ kind: 'skel', y: skeletons[i].y, ref: skeletons[i] });
+        if (rival && !rival.dead) renderList.push({ kind: 'rival', y: rival.y, ref: rival });
+        if (gameState !== 'mort') renderList.push({ kind: 'player', y: player.y, ref: player });
+        renderList.sort((a, b) => a.y - b.y);
+
+        const activeCfg = getActiveSpellConfig();
+
+        for (let i = 0; i < renderList.length; i++) {
+          const item = renderList[i];
+          if (item.kind === 'prop') {
+            const pr = item.ref;
+            ctx.drawImage(pr.sprite, Math.round(pr.x - pr.sprite.width / 2 + pr.shakeX) - camX, Math.round(pr.y - pr.sprite.height) - camY);
+          } else if (item.kind === 'skel') {
+            const sk = item.ref;
+            const bank = SPRITES.enemies[sk.kind] || SPRITES.enemies.normal;
+            let sp = bank.base;
+            if (sk.hitFlashTimer > 0) sp = bank.white;
+            else if (sk.freezeTimer > 0) sp = bank.ice;
+            else if (sk.z > 2) sp = bank.grav;
+            else if (sk.burnTimer > 0) sp = bank.burn;
+
+            const bob = (sk.emergeTimer <= 0 && sk.knockTimer <= 0 && sk.z <= 0 && Math.sin(sk.walkPhase) > 0.35) ? 1 : 0;
+            const swayX = sk.z > 2 ? Math.round(Math.sin(totalAnimTime * 7 + sk.walkPhase) * 1.4) : 0;
+            const sx = Math.round(sk.x - sp.width / 2 + swayX) - camX;
+
+            if (sk.emergeTimer > 0) {
+              const t = 1 - sk.emergeTimer / 0.3;
+              const sy = Math.round(sk.y - sp.height) - camY + Math.round((1 - t) * 18);
+              const groundLine = Math.round(sk.y + 4) - camY;
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(sx - 2, groundLine - 40, sp.width + 4, 40);
+              ctx.clip();
+              ctx.globalAlpha = clamp(t, 0, 1);
+              ctx.drawImage(sp, sx, sy);
+              ctx.restore();
+            } else {
+              ctx.drawImage(sp, sx, Math.round(sk.y - sp.height - bob - sk.z) - camY);
+            }
+          } else if (item.kind === 'rival') {
+            const r = item.ref;
+            const frameIdx = r.isMoving ? (Math.floor(r.walkAnim) % 2) : 0;
+            const bounce = (r.isMoving && frameIdx === 1) ? 1 : 0;
+            let bank;
+            if (r.hitFlashTimer > 0) bank = r.facing >= 0 ? SPRITES.rivWhiteR : SPRITES.rivWhiteL;
+            else if (r.freezeTimer > 0) bank = r.facing >= 0 ? SPRITES.rivIceR : SPRITES.rivIceL;
+            else if (r.burnTimer > 0) bank = r.facing >= 0 ? SPRITES.rivBurnR : SPRITES.rivBurnL;
+            else bank = r.facing >= 0 ? SPRITES.rivR : SPRITES.rivL;
+
+            const rx = Math.round(r.x - 6) - camX;
+            const ry = Math.round(r.y - 16 - bounce - r.z) - camY;
+            ctx.drawImage(bank[frameIdx], rx, ry);
+
+            // Cristal du bâton du Sorcier Rival
+            const rsp = SPELLS[r.activeSpellIdx];
+            const cx = r.facing >= 0 ? (rx + 10) : (rx + 0);
+            const cy = ry + 5;
+            ctx.globalAlpha = 0.4;
+            ctx.fillStyle = rsp.colorMain;
+            ctx.fillRect(cx - 1, cy - 1, 4, 4);
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = rsp.colorHot;
+            ctx.fillRect(cx, cy, 2, 2);
+          } else if (item.kind === 'player') {
+            if (player.invulnTimer > 0 && player.dashTimer <= 0 && (frameCount % 2 === 1)) continue;
+            const frameIdx = player.isMoving ? (Math.floor(player.walkAnim) % 2) : 0;
+            const bounce = (player.isMoving && frameIdx === 1) ? 1 : 0;
+            const isHurt = player.invulnTimer > 0 && player.dashTimer <= 0;
+            const bank = player.facing >= 0
+              ? (isHurt ? SPRITES.wizHurtR : SPRITES.wizR)
+              : (isHurt ? SPRITES.wizHurtL : SPRITES.wizL);
+
+            const px = Math.round(player.x - 6) - camX;
+            const py = Math.round(player.y - 16 - bounce) - camY;
+            ctx.drawImage(bank[frameIdx], px, py);
+          }
+        }
+
+        // Teinte Jour -> Crépuscule -> Nuit -> Lune Rouge (appliquée AVANT les sorts lumineux !)
+        renderDayNightTint();
+
+        // Cristal lumineux du bâton (brille dans la nuit !)
+        if (gameState !== 'mort' && !(player.invulnTimer > 0 && player.dashTimer <= 0 && (frameCount % 2 === 1))) {
+          const frameIdx = player.isMoving ? (Math.floor(player.walkAnim) % 2) : 0;
+          const bounce = (player.isMoving && frameIdx === 1) ? 1 : 0;
+          const px = Math.round(player.x - 6) - camX;
+          const py = Math.round(player.y - 16 - bounce) - camY;
+          const crystalX = player.facing >= 0 ? (px + 10) : (px + 0);
+          const crystalY = py + 5;
+          const pulseAlpha = clamp(0.35 * (1 + Math.sin(totalAnimTime * 6) * 0.3), 0.05, 1);
+          const cycleCol = activeCfg.count > 1 ? activeCfg.colors[Math.floor(totalAnimTime * 7) % activeCfg.colors.length] : activeCfg.colorMain;
+          ctx.globalAlpha = pulseAlpha;
+          ctx.fillStyle = cycleCol;
+          ctx.fillRect(crystalX - 1, crystalY - 1, 4, 4);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = (activeCfg.count === 1 && activeCfg.hasBlackHole) ? '#07050c' : cycleCol;
+          ctx.fillRect(crystalX, crystalY, 2, 2);
+        }
+
+        // Champs Antigravité & Trous Noirs (brillent aussi au-dessus de la nuit)
+        for (let i = 0; i < antigravFields.length; i++) {
+          const ag = antigravFields[i];
+          const ax = Math.round(ag.x) - camX, ay = Math.round(ag.y) - camY;
+          const fade = clamp(ag.vie / 0.35, 0, 1);
+          const pulse = 1 + Math.sin(totalAnimTime * 9) * 0.06;
+          ctx.globalAlpha = 0.2 * fade;
+          fillPixelEllipse(ctx, ax, ay, Math.round(ag.radius * pulse), Math.round(ag.radius * 0.65 * pulse), ag.cfg.colorMain);
+          ctx.globalAlpha = 0.62 * fade;
+          strokePixelCircle(ctx, ax, ay, Math.max(4, Math.round(ag.radius * 0.68 * pulse)), ag.cfg.colorHot);
+          ctx.globalAlpha = 1;
+        }
+
+        for (let i = 0; i < blackHoles.length; i++) {
+          const bh = blackHoles[i];
+          const bx = Math.round(bh.x) - camX, by = Math.round(bh.y) - camY;
+          const cfg = bh.cfg;
+          if (bh.imploding) {
+            const f = clamp(bh.flashTimer / (cfg.count >= 5 ? 0.14 : 0.08), 0, 1);
+            const sz = cfg.count >= 5 ? 46 : 28;
+            ctx.globalAlpha = f;
+            fillPixelEllipse(ctx, bx, by, sz, Math.round(sz * 0.78), '#ffffff');
+            fillPixelEllipse(ctx, bx, by, Math.round(sz * 0.55), Math.round(sz * 0.44), cfg.colorHot);
+            ctx.globalAlpha = 1;
+          } else {
+            const progress = 1 - bh.vie / bh.vieMax;
+            const coreR = Math.round(5 + progress * 4 + (cfg.count >= 5 ? 2 : 0) + Math.sin(totalAnimTime * 18) * 1);
+            const ringR = Math.round(12 + (1 - progress) * 9 + cfg.count);
+            ctx.globalAlpha = 0.18;
+            fillPixelEllipse(ctx, bx, by, bh.pullRadius * 0.65, bh.pullRadius * 0.45, cfg.hasFire ? '#7a2515' : '#591c87');
+            ctx.globalAlpha = 0.82;
+            strokePixelCircle(ctx, bx, by, ringR, cfg.colorMain);
+            strokePixelCircle(ctx, bx, by, coreR + 2, cfg.colorHot);
+            ctx.globalAlpha = 1;
+            for (let k = 0; k < 4 + cfg.count; k++) {
+              const a = bh.angle + k * ((Math.PI * 2) / (4 + cfg.count));
+              ctx.fillStyle = cfg.colors[k % cfg.colors.length];
+              ctx.fillRect(Math.round(bx + Math.cos(a) * (coreR + 3)), Math.round(by + Math.sin(a) * (coreR + 3)), 1, 1);
+            }
+            fillPixelEllipse(ctx, bx, by, coreR, coreR, '#07050c');
+          }
+        }
+
+        // Projectiles du joueur
+        for (let i = 0; i < projectiles.length; i++) {
+          const pr = projectiles[i], cfg = pr.cfg;
+          const px = Math.round(pr.x) - camX, py = Math.round(pr.y) - camY;
+          const r = cfg.radius, haloSize = r * 2 + 2, mainSize = r * 2, coreSize = r >= 4 ? 4 : 2;
+          const dynMain = cfg.count > 1 ? cfg.colors[(frameCount >> 1) % cfg.colors.length] : cfg.colorMain;
+          ctx.globalAlpha = 0.34;
+          ctx.fillStyle = dynMain;
+          ctx.fillRect(px - (haloSize >> 1), py - (haloSize >> 1), haloSize, haloSize);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = cfg.hasBlackHole ? '#ff66c4' : dynMain;
+          ctx.fillRect(px - (mainSize >> 1), py - (mainSize >> 1), mainSize, mainSize);
+          ctx.fillStyle = cfg.hasBlackHole ? '#07050c' : cfg.colorHot;
+          ctx.fillRect(px - (coreSize >> 1), py - (coreSize >> 1), coreSize, coreSize);
+        }
+
+        // Projectiles ennemis
+        for (let i = 0; i < enemyProjectiles.length; i++) {
+          const ep = enemyProjectiles[i];
+          const px = Math.round(ep.x) - camX, py = Math.round(ep.y) - camY;
+          const sz = ep.radius * 2;
+          ctx.fillStyle = ep.color;
+          ctx.fillRect(px - (sz >> 1), py - (sz >> 1), sz, sz);
+          ctx.fillStyle = ep.core;
+          ctx.fillRect(px - 1, py - 1, 2, 2);
+        }
+
+        // Éclairs
+        for (let i = 0; i < lightningArcs.length; i++) {
+          const arc = lightningArcs[i], a = clamp(arc.vie / arc.vieMax, 0, 1), pts = arc.points;
+          ctx.globalAlpha = a * 0.6;
+          for (let j = 0; j < pts.length - 1; j++) drawPixelLine(ctx, pts[j].x - camX, pts[j].y - camY, pts[j + 1].x - camX, pts[j + 1].y - camY, arc.color || '#ffe85c', 2);
+          ctx.globalAlpha = a;
+          for (let j = 0; j < pts.length - 1; j++) drawPixelLine(ctx, pts[j].x - camX, pts[j].y - camY, pts[j + 1].x - camX, pts[j + 1].y - camY, '#ffffff', 1);
+        }
+        ctx.globalAlpha = 1;
+
+        // Particules
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i], px = Math.round(p.x) - camX, py = Math.round(p.y) - camY;
+          if (px < -4 || px > VIEW_W + 4 || py < -4 || py > VIEW_H + 4) continue;
+          ctx.globalAlpha = clamp(p.vie / p.vieMax, 0, 1);
+          ctx.fillStyle = p.couleur;
+          ctx.fillRect(px - (p.taille >> 1), py - (p.taille >> 1), p.taille, p.taille);
+        }
+        ctx.globalAlpha = 1;
+
+        // Chiffres de dégâts
+        for (let i = 0; i < damageNumbers.length; i++) {
+          const dn = damageNumbers[i];
+          ctx.globalAlpha = clamp(dn.vie / dn.vieMax, 0, 1);
+          drawPixelText(ctx, dn.text, Math.round(dn.x - measurePixelText(dn.text, 1) / 2) - camX, Math.round(dn.y) - camY, dn.color, 1, '#090f0b');
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawRectBorder(x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1);
+        ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
+      }
+
+      function renderMinimap() {
+        const mw = 48, mh = 34;
+        const mx = VIEW_W - mw - 5;
+        const my = VIEW_H - mh - 5;
+        const sx = mw / WORLD_W;
+        const sy = mh / WORLD_H;
+
+        // Fond + bordure
+        ctx.fillStyle = 'rgba(10, 20, 13, 0.82)';
+        ctx.fillRect(mx, my, mw, mh);
+        drawRectBorder(mx - 1, my - 1, mw + 2, mh + 2, '#2d4232');
+
+        // Zone forêt intérieure (46 px)
+        const bx = Math.round(BORDER * sx);
+        const by = Math.round(BORDER * sy);
+        drawRectBorder(mx + bx, my + by, mw - bx * 2, mh - by * 2, 'rgba(63, 122, 58, 0.35)');
+
+        // Cadre de la caméra actuelle
+        const vx = mx + Math.round(camera.x * sx);
+        const vy = my + Math.round(camera.y * sy);
+        const vw = Math.max(4, Math.round(VIEW_W * sx));
+        const vh = Math.max(4, Math.round(VIEW_H * sy));
+        drawRectBorder(vx, vy, vw, vh, 'rgba(217, 231, 214, 0.28)');
+
+        // Pierres tombales (gris, ou clignotant jaune/orange si en tremblement !)
+        for (let i = 0; i < tombs.length; i++) {
+          const tb = tombs[i];
+          const tx = mx + Math.round(tb.x * sx);
+          const ty = my + Math.round(tb.y * sy);
+          const isShaking = tb.shakeX !== 0;
+          if (isShaking) {
+            ctx.fillStyle = (Math.floor(totalAnimTime * 14) % 2 === 0) ? '#ffd56a' : '#ff7a3c';
+            ctx.fillRect(tx - 1, ty - 1, 2, 2);
+          } else {
+            ctx.fillStyle = '#7a858e';
+            ctx.fillRect(tx, ty, 1, 1);
+          }
+        }
+
+        // Orbes
+        for (let i = 0; i < orbs.length; i++) {
+          const o = orbs[i];
+          ctx.fillStyle = o.type === 'heart' ? '#ff4d6d' : '#4ae3ff';
+          ctx.fillRect(mx + Math.round(o.x * sx), my + Math.round(o.y * sy), 1, 1);
+        }
+
+        // Trous noirs actifs
+        for (let i = 0; i < blackHoles.length; i++) {
+          const bh = blackHoles[i];
+          ctx.fillStyle = '#c770ff';
+          ctx.fillRect(mx + Math.round(bh.x * sx) - 1, my + Math.round(bh.y * sy) - 1, 2, 2);
+        }
+
+        // Squelettes, Colosses & Boss
+        for (let i = 0; i < skeletons.length; i++) {
+          const sk = skeletons[i];
+          if (sk.dead) continue;
+          const ex = mx + Math.round(sk.x * sx);
+          const ey = my + Math.round(sk.y * sy);
+          if (sk.kind === 'boss') {
+            ctx.fillStyle = (Math.floor(totalAnimTime * 10) % 2 === 0) ? '#ff44cc' : '#ffffff';
+            ctx.fillRect(ex - 1, ey - 1, 3, 3);
+          } else if (sk.kind === 'colosse') {
+            ctx.fillStyle = '#ff7a3c';
+            ctx.fillRect(ex, ey, 2, 2);
+          } else {
+            ctx.fillStyle = '#e04848';
+            ctx.fillRect(ex, ey, 1, 1);
+          }
+        }
+
+        // Sorcier Rival (Mode 1V1)
+        if (rival && !rival.dead) {
+          const rx = mx + Math.round(rival.x * sx);
+          const ry = my + Math.round(rival.y * sy);
+          ctx.fillStyle = (Math.floor(totalAnimTime * 10) % 2 === 0) ? '#ff4d6d' : '#ffd56a';
+          ctx.fillRect(rx - 1, ry - 1, 2, 2);
+        }
+
+        // Joueur (point blanc net 2 × 2)
+        const px = mx + Math.round(player.x * sx);
+        const py = my + Math.round(player.y * sy);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px - 1, py - 1, 2, 2);
+      }
+
+      function renderHUD() {
+        const barX = 6, hpY = 5, manaY = 12, stamY = 17;
+
+        // Barre de vie
+        ctx.fillStyle = '#121a14'; ctx.fillRect(barX - 1, hpY - 1, 64, 7);
+        ctx.fillStyle = '#2b1418'; ctx.fillRect(barX, hpY, 62, 5);
+        const hpFill = Math.round(62 * clamp(player.hp / player.maxHp, 0, 1));
+        if (hpFill > 0) {
+          ctx.fillStyle = '#d93b3b'; ctx.fillRect(barX, hpY, hpFill, 5);
+          ctx.fillStyle = '#ff6b6b'; ctx.fillRect(barX, hpY, hpFill, 1);
+        }
+
+        // Barre de mana (brille cyan/or si Éclat d'Éther actif)
+        ctx.fillStyle = '#121a14'; ctx.fillRect(barX - 1, manaY - 1, 64, 5);
+        ctx.fillStyle = '#132033'; ctx.fillRect(barX, manaY, 62, 3);
+        const manaFill = Math.round(62 * clamp(player.mana / player.maxMana, 0, 1));
+        if (manaFill > 0) {
+          ctx.fillStyle = player.etherTimer > 0 ? '#4ae3ff' : '#4a9eff'; ctx.fillRect(barX, manaY, manaFill, 3);
+          ctx.fillStyle = player.etherTimer > 0 ? '#ffffff' : '#9fd0ff'; ctx.fillRect(barX, manaY, manaFill, 1);
+        }
+
+        // Barre d'endurance (4 segments = quadruple dash !)
+        ctx.fillStyle = '#121a14'; ctx.fillRect(barX - 1, stamY - 1, 64, 5);
+        ctx.fillStyle = '#21182e'; ctx.fillRect(barX, stamY, 62, 3);
+        const stamFill = Math.round(62 * clamp(player.stamina / player.maxStamina, 0, 1));
+        if (stamFill > 0) {
+          ctx.fillStyle = player.stamina >= 25 ? '#b88cff' : '#6c548f';
+          ctx.fillRect(barX, stamY, stamFill, 3);
+          ctx.fillStyle = player.stamina >= 25 ? '#ebd4ff' : '#9c82bf';
+          ctx.fillRect(barX, stamY, stamFill, 1);
+        }
+        // 3 encoches sombres pour visualiser les 4 charges de dash (25 / 50 / 75)
+        ctx.fillStyle = '#121a14';
+        ctx.fillRect(barX + 15, stamY, 1, 3);
+        ctx.fillRect(barX + 31, stamY, 1, 3);
+        ctx.fillRect(barX + 46, stamY, 1, 3);
+
+        drawPixelText(ctx, 'VIE', barX + 66, hpY, '#d9e7d6', 1, '#09100b');
+        drawPixelText(ctx, 'END', barX + 66, stamY - 1, player.stamina >= 25 ? '#ebd4ff' : '#7f9681', 1, '#09100b');
+        drawPixelText(ctx, kills + ' OS', barX, 23, '#e8e8d8', 1, '#09100b');
+
+        // Boutons Son & Grimoire
+        ctx.fillStyle = 'rgba(13, 21, 16, 0.84)';
+        ctx.fillRect(SOUND_BTN.x, SOUND_BTN.y, SOUND_BTN.w, SOUND_BTN.h);
+        drawRectBorder(SOUND_BTN.x, SOUND_BTN.y, SOUND_BTN.w, SOUND_BTN.h, '#3a4f3f');
+        ctx.drawImage(SFX.isMuted() ? SPRITES.soundOff : SPRITES.soundOn, SOUND_BTN.x + 2, SOUND_BTN.y + 2);
+
+        ctx.fillStyle = 'rgba(13, 21, 16, 0.84)';
+        ctx.fillRect(BOOK_BTN.x, BOOK_BTN.y, BOOK_BTN.w, BOOK_BTN.h);
+        drawRectBorder(BOOK_BTN.x, BOOK_BTN.y, BOOK_BTN.w, BOOK_BTN.h, '#69568f');
+        ctx.drawImage(SPRITES.book, BOOK_BTN.x + 2, BOOK_BTN.y + 2);
+        drawPixelText(ctx, discoveredFusions.size + '/' + FUSION_KEYS.length, BOOK_BTN.x + 14, 8, '#ffd56a', 1, '#09100b');
+
+        // Chronomètre + Compte à rebours Nuit (Survie) ou Score Duel (1V1)
+        const timeStr = formatTime(elapsedTime);
+        drawPixelText(ctx, timeStr, SPELL_BOX_START_X - measurePixelText(timeStr, 1) - 5, 6, '#d9e7d6', 1, '#09100b');
+
+        if (gameMode === '1v1') {
+          const scoreStr = duelScorePlayer + ' - ' + duelScoreRival;
+          drawPixelText(ctx, scoreStr, SPELL_BOX_START_X - measurePixelText(scoreStr, 1) - 5, 14, '#ffd56a', 1, '#09100b');
+        } else {
+          let phaseStr = '';
+          let phaseCol = '#ffd56a';
+          if (elapsedTime < 45) {
+            phaseStr = 'NUIT ' + formatTime(Math.ceil(90 - elapsedTime));
+            phaseCol = '#ffd56a';
+          } else if (elapsedTime < 90) {
+            phaseStr = 'NUIT ' + formatTime(Math.ceil(90 - elapsedTime));
+            phaseCol = '#ff945c';
+          } else if (elapsedTime < 150) {
+            phaseStr = 'LUNE ' + formatTime(Math.ceil(150 - elapsedTime));
+            phaseCol = '#8fdcff';
+          } else {
+            phaseStr = 'LUNE ROUGE';
+            phaseCol = (Math.floor(totalAnimTime * 4) % 2 === 0) ? '#ff5c7c' : '#ff9eb0';
+          }
+          drawPixelText(ctx, phaseStr, SPELL_BOX_START_X - measurePixelText(phaseStr, 1) - 5, 14, phaseCol, 1, '#09100b');
+        }
+
+        const activeCfg = getActiveSpellConfig();
+        const isFusion = activeCfg.count > 1;
+        for (let i = 0; i < SPELLS.length; i++) {
+          const sp = SPELLS[i];
+          const bx = SPELL_BOX_START_X + i * (SPELL_BOX_SIZE + SPELL_BOX_GAP);
+          const by = SPELL_BOX_Y;
+          const isSel = fusedSpells.includes(i);
+          const hasMana = player.etherTimer > 0 || (isSel ? (player.mana >= activeCfg.mana) : (player.mana >= sp.mana));
+
+          ctx.fillStyle = isSel ? 'rgba(24, 38, 28, 0.96)' : 'rgba(13, 21, 16, 0.84)';
+          ctx.fillRect(bx, by, SPELL_BOX_SIZE, SPELL_BOX_SIZE);
+          drawRectBorder(bx, by, SPELL_BOX_SIZE, SPELL_BOX_SIZE, isSel ? (isFusion ? '#ffd56a' : sp.colorMain) : '#48604d');
+          if (isSel && isFusion) { ctx.fillStyle = sp.colorMain; ctx.fillRect(bx + 1, by + 1, 2, 2); }
+
+          ctx.globalAlpha = hasMana ? 1 : 0.3;
+          ctx.drawImage(SPRITES.icons[i], bx + 2, by + 2);
+          ctx.globalAlpha = 1;
+          drawPixelText(ctx, sp.keyLabel, bx + 10, by + 8, isSel ? sp.colorHot : '#7f9681', 1);
+        }
+
+        const label = isFusion ? ('+ ' + activeCfg.name) : activeCfg.name;
+        const labelColor = isFusion ? (activeCfg.count >= 5 ? '#ffffff' : '#ffd56a') : activeCfg.colorHot;
+        drawPixelText(ctx, label, VIEW_W - 5 - measurePixelText(label, 1), SPELL_BOX_Y + SPELL_BOX_SIZE + 3, labelColor, 1, '#09100b');
+
+        // Bannière d'événement (Nouvelle fusion / Boss)
+        if (bannerTimer > 0) {
+          ctx.globalAlpha = clamp(bannerTimer / 0.4, 0, 1);
+          drawCenteredText(ctx, bannerText, 30, bannerColor, 1, '#070b08');
+          ctx.globalAlpha = 1;
+        }
+
+        // Barre de vie du Sorcier Rival (1V1) ou du Boss Nécromancien (Survie)
+        if (gameMode === '1v1' && rival && !rival.dead) {
+          const bw = 136, bx = Math.round((VIEW_W - bw) / 2), by = VIEW_H - 13;
+          drawCenteredText(ctx, 'SORCIER RIVAL', by - 7, '#ff6b7a', 1, '#070b08');
+          ctx.fillStyle = '#180c0f'; ctx.fillRect(bx - 1, by - 1, bw + 2, 7);
+          ctx.fillStyle = '#38151d'; ctx.fillRect(bx, by, bw, 5);
+          const fill = Math.round(bw * clamp(rival.hp / rival.maxHp, 0, 1));
+          if (fill > 0) {
+            ctx.fillStyle = '#d9384a'; ctx.fillRect(bx, by, fill, 5);
+            ctx.fillStyle = '#ff8a96'; ctx.fillRect(bx, by, fill, 1);
+          }
+        } else {
+          const boss = skeletons.find((s) => !s.dead && s.kind === 'boss');
+          if (boss) {
+            const bw = 136, bx = Math.round((VIEW_W - bw) / 2), by = VIEW_H - 13;
+            drawCenteredText(ctx, 'NECROMANCIEN', by - 7, '#ff66c4', 1, '#070b08');
+            ctx.fillStyle = '#120b18'; ctx.fillRect(bx - 1, by - 1, bw + 2, 7);
+            ctx.fillStyle = '#2d1438'; ctx.fillRect(bx, by, bw, 5);
+            const fill = Math.round(bw * clamp(boss.hp / boss.maxHp, 0, 1));
+            if (fill > 0) {
+              ctx.fillStyle = '#b44cff'; ctx.fillRect(bx, by, fill, 5);
+              ctx.fillStyle = '#ff66c4'; ctx.fillRect(bx, by, fill, 1);
+            }
+          }
+        }
+
+        // Minimap en bas à droite
+        renderMinimap();
+
+        // Bouton Dash tactile + Joystick tactile
+        const dashReady = player.stamina >= 25;
+        if (isTouchMode) {
+          ctx.globalAlpha = dashReady ? 0.85 : 0.35;
+          fillPixelEllipse(ctx, TOUCH_DASH_BTN.x, TOUCH_DASH_BTN.y, TOUCH_DASH_BTN.r, TOUCH_DASH_BTN.r, '#2a1c3d');
+          strokePixelCircle(ctx, TOUCH_DASH_BTN.x, TOUCH_DASH_BTN.y, TOUCH_DASH_BTN.r, '#ebd4ff');
+          drawPixelText(ctx, 'DASH', TOUCH_DASH_BTN.x - 7, TOUCH_DASH_BTN.y - 2, '#ebd4ff', 1);
+          ctx.globalAlpha = 1;
+        }
+
+        if (joystick.active) {
+          const ox = Math.round(joystick.startX), oy = Math.round(joystick.startY);
+          ctx.globalAlpha = 0.22; fillPixelEllipse(ctx, ox, oy, 13, 13, '#d9e7d6');
+          ctx.globalAlpha = 0.55; strokePixelCircle(ctx, ox, oy, 13, '#d9e7d6');
+          let vx = joystick.curX - joystick.startX, vy = joystick.curY - joystick.startY;
+          const d = Math.hypot(vx, vy);
+          if (d > 13) { vx = (vx / d) * 13; vy = (vy / d) * 13; }
+          ctx.globalAlpha = 0.88; fillPixelEllipse(ctx, ox + vx, oy + vy, 5, 5, '#ffffff');
+          ctx.globalAlpha = 1;
+        }
+
+        if (!isTouchMode) {
+          const rx = Math.round(mouseScreenX), ry = Math.round(mouseScreenY);
+          const retCol = isFusion ? activeCfg.colors[Math.floor(totalAnimTime * 8) % activeCfg.colors.length] : activeCfg.colorHot;
+          ctx.fillStyle = '#09100b';
+          ctx.fillRect(rx - 4, ry, 3, 1); ctx.fillRect(rx + 2, ry, 3, 1);
+          ctx.fillRect(rx, ry - 4, 1, 3); ctx.fillRect(rx, ry + 2, 1, 3);
+          ctx.fillStyle = retCol;
+          ctx.fillRect(rx - 3, ry, 2, 1); ctx.fillRect(rx + 2, ry, 2, 1);
+          ctx.fillRect(rx, ry - 3, 1, 2); ctx.fillRect(rx, ry + 2, 1, 2);
+        }
+      }
+
+      function renderGrimoire() {
+        ctx.fillStyle = 'rgba(7, 13, 9, 0.90)';
+        ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+        drawCenteredText(ctx, 'GRIMOIRE DES FUSIONS ' + discoveredFusions.size + '/' + FUSION_KEYS.length, 10, '#ffd56a', 1, '#050806');
+
+        const startIdx = grimoirePage * GRIMOIRE_PER_PAGE;
+        for (let r = 0; r < GRIMOIRE_PER_PAGE; r++) {
+          const idx = startIdx + r;
+          if (idx >= FUSION_KEYS.length) break;
+          const key = FUSION_KEYS[idx];
+          const found = discoveredFusions.has(key);
+          const col = r < 5 ? 0 : 1;
+          const row = r % 5;
+          const x = col === 0 ? 12 : 166;
+          const y = 30 + row * 22;
+
+          ctx.fillStyle = found ? 'rgba(26, 38, 30, 0.9)' : 'rgba(15, 22, 17, 0.7)';
+          ctx.fillRect(x, y, 144, 18);
+          drawRectBorder(x, y, 144, 18, found ? '#6c8c72' : '#263529');
+
+          // Pastilles de couleur des éléments composants
+          for (let c = 0; c < key.length; c++) {
+            const sp = SPELLS[Number(key[c])];
+            ctx.fillStyle = sp.colorMain;
+            ctx.fillRect(x + 4 + c * 5, y + 3, 4, 4);
+          }
+
+          const title = found ? FUSION_NAMES[key] : '???';
+          drawPixelText(ctx, title, x + 4, y + 10, found ? '#eef3ec' : '#57695a', 1);
+        }
+
+        drawPixelText(ctx, '< PREC', 16, 158, '#8fdcff', 1);
+        drawCenteredText(ctx, 'PAGE ' + (grimoirePage + 1) + '/' + GRIMOIRE_PAGES + ' - G FERMER', 158, '#d9e7d6', 1);
+        drawPixelText(ctx, 'SUIV >', VIEW_W - 40, 158, '#8fdcff', 1);
+      }
+
+      function renderOverlays() {
+        if (gameState === 'grimoire') { renderGrimoire(); return; }
+
+        if (gameState === 'titre') {
+          ctx.fillStyle = 'rgba(7,13,9,0.78)';
+          ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+          drawCenteredText(ctx, 'CLAIRIERE DU SORCIER', 22, '#d9e7d6', 2, '#050806');
+          drawCenteredText(ctx, 'ZQSD - WASD - FLECHES : BOUGER', 54, '#9cb49e', 1, '#050806');
+          drawCenteredText(ctx, 'ESPACE / CLIC DROIT : 4X DASH!', 66, '#ebd4ff', 1, '#050806');
+          drawCenteredText(ctx, '1-8 : SORTS  -  2X CLIC : FUSION', 78, '#ffd56a', 1, '#050806');
+          drawCenteredText(ctx, 'G : GRIMOIRE (' + discoveredFusions.size + '/' + FUSION_KEYS.length + ')', 90, '#8fdcff', 1, '#050806');
+
+          if (records.bestTime > 0 || records.bestKills > 0) {
+            drawCenteredText(ctx, 'RECORD SURVIE : ' + records.bestKills + ' OS - ' + formatTime(records.bestTime), 108, '#d9e7d6', 1, '#050806');
+          }
+
+          // Bouton SURVIE
+          const hoverSurv = !isTouchMode && isRectHit(BTN_MODE_SURVIE, mouseScreenX, mouseScreenY, 0);
+          ctx.fillStyle = hoverSurv ? '#26422c' : '#182b1d';
+          ctx.fillRect(BTN_MODE_SURVIE.x, BTN_MODE_SURVIE.y, BTN_MODE_SURVIE.w, BTN_MODE_SURVIE.h);
+          drawRectBorder(BTN_MODE_SURVIE.x, BTN_MODE_SURVIE.y, BTN_MODE_SURVIE.w, BTN_MODE_SURVIE.h, hoverSurv ? '#ffd56a' : '#5fbd5c');
+          drawPixelText(ctx, '1 : SURVIE', BTN_MODE_SURVIE.x + 23, BTN_MODE_SURVIE.y + 7, '#eef3ec', 1, '#050806');
+
+          // Bouton 1V1 DUEL
+          const hover1v1 = !isTouchMode && isRectHit(BTN_MODE_1V1, mouseScreenX, mouseScreenY, 0);
+          ctx.fillStyle = hover1v1 ? '#471f29' : '#2e141b';
+          ctx.fillRect(BTN_MODE_1V1.x, BTN_MODE_1V1.y, BTN_MODE_1V1.w, BTN_MODE_1V1.h);
+          drawRectBorder(BTN_MODE_1V1.x, BTN_MODE_1V1.y, BTN_MODE_1V1.w, BTN_MODE_1V1.h, hover1v1 ? '#ffd56a' : '#ff6b7a');
+          drawPixelText(ctx, '2 : 1V1 DUEL', BTN_MODE_1V1.x + 19, BTN_MODE_1V1.y + 7, '#ffd56a', 1, '#050806');
+        } else if (gameState === 'victoire') {
+          ctx.fillStyle = 'rgba(7,13,9,0.78)';
+          ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+          drawCenteredText(ctx, 'VICTOIRE!', 30, '#ffd56a', 2, '#050806');
+          drawCenteredText(ctx, 'SORCIER RIVAL VAINCU EN ' + formatTime(elapsedTime), 68, '#d9e7d6', 1, '#050806');
+          drawCenteredText(ctx, 'SCORE DUEL : TOI ' + duelScorePlayer + ' - ' + duelScoreRival + ' RIVAL', 84, '#8fdcff', 1, '#050806');
+
+          ctx.globalAlpha = 0.65 + 0.35 * Math.sin(totalAnimTime * 4.5);
+          drawCenteredText(ctx, 'ENTREE OU CLIC : REVANCHE!', 122, '#ffd56a', 1, '#050806');
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = '#182b1d';
+          ctx.fillRect(BTN_END_MENU.x, BTN_END_MENU.y, BTN_END_MENU.w, BTN_END_MENU.h);
+          drawRectBorder(BTN_END_MENU.x, BTN_END_MENU.y, BTN_END_MENU.w, BTN_END_MENU.h, '#48604d');
+          drawCenteredText(ctx, 'MENU', BTN_END_MENU.y + 5, '#d9e7d6', 1);
+        } else if (gameState === 'mort') {
+          ctx.fillStyle = 'rgba(7,13,9,0.78)';
+          ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+          drawCenteredText(ctx, gameMode === '1v1' ? 'DEFAITE!' : 'TU ES MORT', 26, '#ff5c5c', 2, '#050806');
+          if (gameMode === '1v1') {
+            drawCenteredText(ctx, 'SCORE DUEL : TOI ' + duelScorePlayer + ' - ' + duelScoreRival + ' RIVAL', 68, '#ffd56a', 1, '#050806');
+            drawCenteredText(ctx, 'DUREE DU DUEL : ' + formatTime(elapsedTime), 84, '#9fc4ff', 1, '#050806');
+          } else {
+            if (isNewRecord) drawCenteredText(ctx, 'NOUVEAU RECORD!', 50, '#ffd56a', 1, '#050806');
+            drawCenteredText(ctx, 'SQUELETTES VAINCUS : ' + kills, 68, '#e8e8d8', 1, '#050806');
+            drawCenteredText(ctx, 'TEMPS SURVECU : ' + formatTime(elapsedTime), 82, '#9fc4ff', 1, '#050806');
+            drawCenteredText(ctx, 'FUSIONS DECOUVERTES : ' + discoveredFusions.size + '/' + FUSION_KEYS.length, 96, '#ebd4ff', 1, '#050806');
+            drawCenteredText(ctx, 'RECORD : ' + records.bestKills + ' OS - ' + formatTime(records.bestTime), 110, '#7f9681', 1, '#050806');
+          }
+
+          ctx.globalAlpha = 0.65 + 0.35 * Math.sin(totalAnimTime * 4.5);
+          drawCenteredText(ctx, 'ENTREE OU CLIC POUR RECOMMENCER', 130, '#ffd56a', 1, '#050806');
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = '#182b1d';
+          ctx.fillRect(BTN_END_MENU.x, BTN_END_MENU.y, BTN_END_MENU.w, BTN_END_MENU.h);
+          drawRectBorder(BTN_END_MENU.x, BTN_END_MENU.y, BTN_END_MENU.w, BTN_END_MENU.h, '#48604d');
+          drawCenteredText(ctx, 'MENU', BTN_END_MENU.y + 5, '#d9e7d6', 1);
+        }
+      }
+
+      // =========================================================================
+      // 13. BOUCLE PRINCIPALE
+      // =========================================================================
+      let lastTimestamp = performance.now();
+
+      function mainLoop(now) {
+        const rawDt = (now - lastTimestamp) / 1000;
+        lastTimestamp = now;
+        const dt = clamp(rawDt, 0, 0.05);
+
+        totalAnimTime += dt;
+        frameCount++;
+
+        if (gameState === 'jeu') {
+          updateGame(dt);
+        } else if (gameState !== 'grimoire') {
+          if (deathLockTimer > 0) deathLockTimer -= dt;
+          updateParticles(dt);
+        }
+
+        renderWorld();
+        if (gameState === 'jeu') renderHUD();
+        else renderOverlays();
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      requestAnimationFrame(mainLoop);
+    })();
+  </script>
+</body>
+</html>
