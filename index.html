@@ -2759,33 +2759,64 @@
 
       function spawnRemoteRivalCast(m) {
         if (!rival || rival.dead) return;
+        const baseAng = Math.atan2(m.dy || 0, m.dx || 1);
+        const cx = typeof m.cx === 'number' ? m.cx : clamp(m.sx + (m.dx || 0) * 90, BORDER + 12, WORLD_W - BORDER - 12);
+        const cy = typeof m.cy === 'number' ? m.cy : clamp(m.sy + (m.dy || 0) * 90, BORDER + 12, WORLD_H - BORDER - 12);
+
+        if (m.isUnique) {
+          SFX.chainZap();
+          if (m.uIdx === 0) {
+            enemyHazards.push({ kind: 'necro_curse', x: cx, y: cy, radius: 34, vie: 0.75, vieMax: 0.75 });
+          } else if (m.uIdx === 1) {
+            for (let s = -2; s <= 2; s++) {
+              const a = baseAng + s * 0.14;
+              enemyProjectiles.push({ x: m.sx, y: m.sy, vx: Math.cos(a) * 185, vy: Math.sin(a) * 185, radius: 3, damage: 12, color: '#ffd56a', core: '#ffffff', life: 1.8 });
+            }
+          } else {
+            enemyHazards.push({ kind: 'void_vortex', x: cx, y: cy, radius: 38, vie: 1.2, vieMax: 1.2 });
+          }
+          return;
+        }
+
         const arr = Array.isArray(m.fused) && m.fused.length > 0 ? m.fused : [0];
         const count = arr.length;
         const hasFire = arr.includes(0), hasIce = arr.includes(1), hasWater = arr.includes(2);
         const hasLightning = arr.includes(3), hasAntigrav = arr.includes(4), hasBlackHole = arr.includes(5);
-        const hasEarth = arr.includes(6), hasWind = arr.includes(7);
+        const hasEarth = arr.includes(6), hasWind = arr.includes(7), hasPoison = arr.includes(8);
+        const hasCrystal = arr.includes(9), hasNature = arr.includes(10), hasBone = arr.includes(11), hasLight = arr.includes(12);
+
+        if (hasBlackHole) {
+          SFX.bossSpawn();
+          enemyHazards.push({ kind: 'void_vortex', x: cx, y: cy, radius: count >= 2 ? 34 : 28, vie: 1.25, vieMax: 1.25 });
+          return;
+        }
+        if (hasLight && count <= 2) {
+          SFX.chainZap();
+          enemyHazards.push({ kind: 'pyro_meteor', x: cx, y: cy, radius: 24, vie: 0.75, vieMax: 0.75 });
+          return;
+        }
+        if (hasPoison && count === 1) {
+          SFX.arrowShoot();
+          enemyHazards.push({ kind: 'swamp_acid', x: cx, y: cy, radius: 24, vie: 0.9, vieMax: 0.9 });
+          return;
+        }
 
         let sumSpeed = 0, maxDmg = 0;
-        const colors = [];
         for (let i = 0; i < count; i++) {
           const sp = SPELLS[arr[i]] || SPELLS[0];
           sumSpeed += sp.speed;
           if (sp.damage > maxDmg) maxDmg = sp.damage;
-          colors.push(sp.colorMain, sp.colorHot);
         }
         let speed = hasLightning ? Math.max(210, Math.round(sumSpeed / count)) : Math.round(sumSpeed / count);
         if (hasWind) speed = Math.round(speed * 1.2);
-        const damage = Math.max(10, Math.round((maxDmg + (count - 1) * 6) * 0.72));
+        const damage = Math.max(10, Math.round((maxDmg + (count - 1) * 5) * 0.65));
         const mainCol = (SPELLS[arr[count - 1]] || SPELLS[0]).colorMain;
         const hotCol = count >= 5 ? '#ffffff' : (SPELLS[arr[0]] || SPELLS[0]).colorHot;
-        const baseAng = Math.atan2(m.dy, m.dx);
 
         SFX.arrowShoot();
         let shotAngles = [0];
-        if (!hasBlackHole && !hasAntigrav) {
-          if (count >= 4) shotAngles = [-0.26, -0.13, 0, 0.13, 0.26];
-          else if (hasWind || (hasFire && hasWater) || count === 3) shotAngles = [-0.20, 0, 0.20];
-        }
+        if (count >= 4) shotAngles = [-0.26, -0.13, 0, 0.13, 0.26];
+        else if (hasWind || hasCrystal || hasBone || hasNature || (hasFire && hasWater) || count === 3) shotAngles = [-0.20, 0, 0.20];
 
         for (let s = 0; s < shotAngles.length; s++) {
           const a = baseAng + shotAngles[s];
@@ -2795,7 +2826,7 @@
             radius: count >= 4 ? 5 : (hasWater || hasEarth || hasWind ? 4 : 3),
             damage,
             color: mainCol,
-            core: hasBlackHole ? '#07050c' : hotCol,
+            core: hasAntigrav ? '#ebd4ff' : hotCol,
             life: 2.0
           });
         }
@@ -2829,6 +2860,8 @@
           dashGhosts.push({ x: m.x, y: m.y, facing: m.f, isRival: true, vie: 0.2, vieMax: 0.2 });
         } else if (m.t === 'cast') {
           spawnRemoteRivalCast(m);
+        } else if (m.t === 'dmg' && gameMode === '1v1' && pvpMode === 'online' && gameState === 'jeu') {
+          hurtPlayer(clamp(Math.round(m.amt || 10), 1, 26));
         } else if (m.t === 'dead' && gameMode === '1v1' && pvpMode === 'online' && gameState === 'jeu') {
           if (rival) { rival.hp = 0; rival.dead = true; }
           winDuel();
@@ -3088,7 +3121,7 @@
       }
 
       function createRival(spawnX) {
-        const hpVal = pvpMode === 'online' ? 160 : 240;
+        const hpVal = 240;
         return {
           id: 999999,
           kind: 'rival',
@@ -3116,6 +3149,9 @@
           walkAnim: 0,
           walkPhase: 0,
           isMoving: false,
+          poisonTimer: 0,
+          poisonTickTimer: 0,
+          rootTimer: 0,
           dashTimer: 0,
           dashCooldown: 0,
           dashVx: 0,
@@ -3160,7 +3196,7 @@
         const isGuestOnline = (gameMode === '1v1' && pvpMode === 'online' && !pvpIsHost);
         player.x = gameMode === '1v1' ? (isGuestOnline ? WORLD_W / 2 + 110 : WORLD_W / 2 - 110) : (WORLD_W / 2);
         player.y = WORLD_H / 2 + (gameMode === 'aventure' ? 14 : 0);
-        player.maxHp = gameMode === '1v1' ? 160 : (gameMode === 'sandbox' ? 150 : (gameMode === 'aventure' ? 110 : 100));
+        player.maxHp = gameMode === '1v1' ? 240 : (gameMode === 'sandbox' ? 150 : (gameMode === 'aventure' ? 110 : 100));
         player.hp = player.maxHp;
         player.maxMana = gameMode === 'survie' ? 150 : (gameMode === 'aventure' ? 120 : 300);
         player.manaRegen = gameMode === 'sandbox' ? 110 : (gameMode === 'survie' ? 32 : (gameMode === 'aventure' ? 28 : 63));
@@ -5599,8 +5635,9 @@
         while (jumps > 0) {
           let best = null, bestDist = Infinity;
           const maxJump = (current.wetTimer > 0 || cfg.hasWater) ? 84 : 62;
-          for (let i = 0; i < skeletons.length; i++) {
-            const cand = skeletons[i];
+          const chainList = getCombatTargets();
+          for (let i = 0; i < chainList.length; i++) {
+            const cand = chainList[i];
             if (cand.dead || hitSet.has(cand)) continue;
             const d = Math.hypot(cand.x - current.x, cand.y - current.y);
             if (d <= maxJump && d < bestDist) { bestDist = d; best = cand; }
@@ -5655,6 +5692,8 @@
         castKickX = -dx * 1.6;
         castKickY = -dy * 1.1;
         SFX.cast(cfg);
+        const castX = clamp(startX + dx * Math.min(distToTarget, 140), BORDER + 12, WORLD_W - BORDER - 12);
+        const castY = clamp(startY + dy * Math.min(distToTarget, 140) + 4, BORDER + 12, WORLD_H - BORDER - 12);
         if (gameMode === '1v1' && pvpMode === 'online') {
           PvPNet.broadcast({
             t: 'cast',
@@ -5662,13 +5701,14 @@
             sy: Math.round(startY),
             dx: Number(dx.toFixed(3)),
             dy: Number(dy.toFixed(3)),
+            cx: Math.round(castX),
+            cy: Math.round(castY),
+            isUnique: !!cfg.isUnique,
+            uIdx: cfg.uniqueIdx || 0,
             fused: fusedSpells.slice(),
             dist: Math.round(distToTarget)
           });
         }
-
-        const castX = clamp(startX + dx * Math.min(distToTarget, 140), BORDER + 12, WORLD_W - BORDER - 12);
-        const castY = clamp(startY + dy * Math.min(distToTarget, 140) + 4, BORDER + 12, WORLD_H - BORDER - 12);
         const targets = getCombatTargets();
 
         // 0. SORTS UNIQUES (Hors éléments — activés dans le Grimoire !)
@@ -6230,8 +6270,9 @@
           SFX.synergy();
           spawnSteamPuff(sk.x, sk.y - 7 - sk.z);
           addScreenShake(1.2);
-          for (let k = 0; k < skeletons.length; k++) {
-            const other = skeletons[k];
+          const thermalTargets = getCombatTargets();
+          for (let k = 0; k < thermalTargets.length; k++) {
+            const other = thermalTargets[k];
             if (!other.dead && Math.hypot(other.x - sk.x, other.y - sk.y) <= 30) {
               damageSkeleton(other, cfg.damage, '#ffffff');
               if (!other.dead) {
@@ -6283,8 +6324,9 @@
           // Terre : onde de choc sismique autour de la cible !
           if (cfg.hasEarth) {
             addScreenShake(0.9);
-            for (let k = 0; k < skeletons.length; k++) {
-              const o = skeletons[k];
+            const earthTargets = getCombatTargets();
+            for (let k = 0; k < earthTargets.length; k++) {
+              const o = earthTargets[k];
               if (!o.dead && o !== sk && Math.hypot(o.x - sk.x, o.y - sk.y) <= 24) {
                 damageSkeleton(o, Math.round(cfg.damage * 0.45), '#e8c68e');
               }
@@ -6553,8 +6595,15 @@
 
         sk.hitFlashTimer = 0.09;
         spawnDamageNumber(sk.x, sk.y - (sk.kind === 'boss' || sk.kind === 'colosse' ? 18 : 14) - sk.z, Math.round(amount), numberColor);
-        // En 1V1 en ligne, le joueur distant gère sa propre vie autoritaire et envoie 'dead' à 0 PV
-        if (sk.kind === 'rival' && pvpMode === 'online') return;
+        // En 1V1 en ligne, transmet les dégâts des sorts de zone / hitscan / uniques au rival distant !
+        if (sk.kind === 'rival' && pvpMode === 'online') {
+          const nowHit = totalAnimTime;
+          if (!sk._lastNetDmgAt || nowHit - sk._lastNetDmgAt >= 0.22) {
+            sk._lastNetDmgAt = nowHit;
+            PvPNet.broadcast({ t: 'dmg', amt: clamp(Math.round(amount * 0.65), 2, 24) });
+          }
+          return;
+        }
         sk.hp -= amount;
 
         if (sk.hp <= 0) {
@@ -6735,6 +6784,19 @@
         if (r.castCooldown > 0) r.castCooldown -= dt;
         if (r.freezeTimer > 0) r.freezeTimer -= dt;
         if (r.wetTimer > 0) r.wetTimer -= dt;
+        if (r.rootTimer > 0) r.rootTimer -= dt;
+        if (r.poisonTimer > 0) {
+          r.poisonTimer -= dt;
+          r.poisonTickTimer = (r.poisonTickTimer || 0.5) - dt;
+          if (Math.random() < 0.28) {
+            spawnParticle(r.x + randRange(-3, 3), r.y - randRange(4, 13) - r.z, randRange(-5, 5), randRange(-18, -8), 0.35, Math.random() < 0.65 ? '#9aff33' : '#b44cff', 1, -15);
+          }
+          if (r.poisonTickTimer <= 0) {
+            r.poisonTickTimer += 0.5;
+            damageSkeleton(r, 5, '#9aff33');
+            if (r.dead) return;
+          }
+        }
 
         // Retombée Antigravité -> dégâts de chute !
         if (!r.inAntigrav && r.z > 0) {
@@ -6820,7 +6882,7 @@
           r.y += r.knockVy * dt;
           r.knockVx *= knockDamp;
           r.knockVy *= knockDamp;
-        } else if (!r.inAntigrav && !r.inBlackHole && r.z <= 0) {
+        } else if (!r.inAntigrav && !r.inBlackHole && r.z <= 0 && !(r.rootTimer > 0)) {
           r.aiStrafeTimer -= dt;
           if (r.aiStrafeTimer <= 0) {
             r.aiStrafeTimer = randRange(1.1, 2.2);
@@ -6854,16 +6916,38 @@
         }
 
         if (r.castCooldown <= 0 && !r.inAntigrav && !r.inBlackHole && r.z <= 2 && distP < 240) {
-          const sp = SPELLS[r.activeSpellIdx];
+          const sp = SPELLS[r.activeSpellIdx] || SPELLS[0];
           const sx = r.x + r.facing * 6;
           const sy = r.y - 9;
           const baseAng = Math.atan2((player.y - 7) - sy, player.x - sx);
-          r.castCooldown = randRange(0.75, 1.25) * (r.freezeTimer > 0 ? 1.4 : 1);
-          SFX.arrowShoot();
+          r.castCooldown = randRange(0.85, 1.35) * (r.freezeTimer > 0 ? 1.4 : 1);
 
-          // Vent (7) ou rafale de 3 tirs en éventail
-          const angles = (r.activeSpellIdx === 7 || r.activeSpellIdx === 5) ? [-0.22, 0, 0.22] : [0];
-          const spd = clamp(sp.speed * 0.72, 95, 165);
+          // Sorts de zone / spéciaux du Rival IA (mis à jour avec les 13 éléments !)
+          if (r.activeSpellIdx === 5 && Math.random() < 0.65) {
+            SFX.bossSpawn();
+            enemyHazards.push({ kind: 'void_vortex', x: player.x, y: player.y, radius: 28, vie: 1.25, vieMax: 1.25 });
+            return;
+          }
+          if (r.activeSpellIdx === 12 && Math.random() < 0.65) {
+            SFX.chainZap();
+            enemyHazards.push({ kind: 'pyro_meteor', x: player.x, y: player.y, radius: 22, vie: 0.85, vieMax: 0.85 });
+            return;
+          }
+          if (r.activeSpellIdx === 1 && Math.random() < 0.55) {
+            SFX.chainZap();
+            enemyHazards.push({ kind: 'frost_nova', x: player.x, y: player.y, radius: 24, vie: 0.9, vieMax: 0.9 });
+            return;
+          }
+          if (r.activeSpellIdx === 8 && Math.random() < 0.6) {
+            SFX.arrowShoot();
+            enemyHazards.push({ kind: 'swamp_acid', x: player.x, y: player.y, radius: 23, vie: 0.9, vieMax: 0.9 });
+            return;
+          }
+
+          SFX.arrowShoot();
+          // Vent (7), Cristal (9), Os (11) ou Nature (10) : rafale de 3 tirs en éventail
+          const angles = (r.activeSpellIdx === 7 || r.activeSpellIdx === 9 || r.activeSpellIdx === 11 || r.activeSpellIdx === 10) ? [-0.20, 0, 0.20] : [0];
+          const spd = clamp(sp.speed * 0.72, 95, 170);
           const dmg = r.activeSpellIdx === 0 ? 14 : (r.activeSpellIdx === 6 ? 15 : 11);
 
           for (let aIdx = 0; aIdx < angles.length; aIdx++) {
