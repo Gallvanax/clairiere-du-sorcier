@@ -12,9 +12,14 @@
       color-scheme: dark;
       --encre: #0b120d;
       --panneau: #131d16;
+      --panneau-haut: #1b271f;
       --bordure: #28382b;
-      --texte: #d9e7d6;
-      --texte-discret: #7f9681;
+      --bordure-claire: #414942;
+      --texte: #dde5dc;
+      --texte-discret: #9cb09e;
+      --or: #ffd56a;
+      --emeraude: #38f2a8;
+      --cyan: #6bd5ea;
     }
 
     * {
@@ -49,27 +54,194 @@
 
     header {
       flex-shrink: 0;
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 4px 10px;
+      background: linear-gradient(180deg, var(--panneau-haut) 0%, var(--panneau) 100%);
+      border: 1px solid var(--bordure);
+      border-radius: 7px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      text-align: center;
+      gap: 8px;
+    }
+    .brand-gem {
+      width: 10px;
+      height: 10px;
+      background: var(--emeraude);
+      box-shadow: 0 0 8px var(--emeraude), inset 2px 2px 0 #ffffff;
+      border: 1px solid #052014;
+      flex-shrink: 0;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mode-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .mode-chip {
+      font-family: 'Silkscreen', ui-monospace, monospace;
+      font-size: 0.60rem;
+      background: #0e1611;
+      color: var(--texte-discret);
+      border: 1px solid var(--bordure);
+      border-radius: 4px;
+      padding: 3px 6px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .mode-chip:hover {
+      border-color: var(--or);
+      color: var(--or);
+      background: #1b2416;
+    }
+    .mode-chip.story {
+      border-color: rgba(255, 213, 106, 0.55);
+      color: var(--or);
+      background: #231d0e;
+    }
+    .mode-chip.rogue {
+      border-color: rgba(56, 242, 168, 0.45);
+      color: var(--emeraude);
+      background: #0f241b;
     }
 
     .fs-btn {
       font-family: 'Silkscreen', ui-monospace, monospace;
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       background: var(--panneau);
-      color: var(--texte-discret);
-      border: 1px solid var(--bordure);
+      color: var(--texte);
+      border: 1px solid var(--bordure-claire);
       border-radius: 5px;
       padding: 4px 8px;
       cursor: pointer;
-      transition: border-color 0.15s, color 0.15s;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
     .fs-btn:hover {
-      border-color: #ffd56a;
-      color: #ffd56a;
+      border-color: var(--or);
+      color: var(--or);
+      background: #221d10;
+    }
+    .fs-btn.accent {
+      border-color: var(--emeraude);
+      color: var(--emeraude);
+      background: #0e261c;
+    }
+    .fs-btn.accent:hover {
+      background: #143628;
+      color: #ffffff;
+    }
+
+    /* Tiroir Encyclopédie & Grimoire (Design Stitch Option 1 + 2) */
+    .codex-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(390px, 94vw);
+      background: #0e1711;
+      border-left: 2px solid var(--bordure-claire);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.85);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(105%);
+      transition: transform 0.22s ease;
+    }
+    .codex-drawer.open {
+      transform: translateX(0);
+    }
+    .codex-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--panneau-haut);
+      border-bottom: 1px solid var(--bordure);
+    }
+    .codex-head h2 {
+      font-family: 'Silkscreen', ui-monospace, monospace;
+      font-size: 0.82rem;
+      color: var(--or);
+      letter-spacing: 0.04em;
+    }
+    .codex-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px;
+      background: var(--panneau);
+      border-bottom: 1px solid var(--bordure);
+    }
+    .codex-tab {
+      flex: 1;
+      font-family: 'Silkscreen', ui-monospace, monospace;
+      font-size: 0.58rem;
+      padding: 6px 4px;
+      background: #0d140f;
+      color: var(--texte-discret);
+      border: 1px solid var(--bordure);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .codex-tab.active {
+      background: #1d2e22;
+      color: var(--emeraude);
+      border-color: var(--emeraude);
+    }
+    .codex-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      font-size: 0.76rem;
+      line-height: 1.45;
+    }
+    .codex-pane { display: none; flex-direction: column; gap: 10px; }
+    .codex-pane.active { display: flex; }
+    .codex-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .codex-card {
+      background: var(--panneau);
+      border: 1px solid var(--bordure);
+      border-radius: 5px;
+      padding: 7px 8px;
+    }
+    .codex-card strong {
+      font-family: 'Silkscreen', ui-monospace, monospace;
+      font-size: 0.64rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .codex-card small {
+      color: var(--texte-discret);
+      font-size: 0.68rem;
+    }
+    .codex-sec-title {
+      font-family: 'Silkscreen', ui-monospace, monospace;
+      font-size: 0.66rem;
+      color: var(--or);
+      margin-top: 4px;
+      border-bottom: 1px solid var(--bordure);
+      padding-bottom: 3px;
+    }
+    @media (max-width: 720px) {
+      .mode-strip { display: none; }
     }
 
     h1 {
@@ -256,8 +428,21 @@
 <body>
   <main class="page">
     <header>
-      <h1>Clairière du Sorcier</h1>
-      <button class="fs-btn" id="fsBtn" type="button" title="Plein écran">⛶ PLEIN ÉCRAN</button>
+      <div class="brand">
+        <span class="brand-gem" aria-hidden="true"></span>
+        <h1>Clairière du Sorcier</h1>
+      </div>
+      <div class="mode-strip" aria-label="Lancement rapide des modes">
+        <button class="mode-chip" data-launch="survie" type="button">1:SURVIE</button>
+        <button class="mode-chip" data-launch="sandbox" type="button">2:SABLE</button>
+        <button class="mode-chip" data-launch="1v1" type="button">3:1V1</button>
+        <button class="mode-chip rogue" data-launch="aventure" type="button">4:ROGUE</button>
+        <button class="mode-chip story" data-launch="histoire" type="button">5:HISTOIRE</button>
+      </div>
+      <div class="header-actions">
+        <button class="fs-btn accent" id="codexBtn" type="button" title="Ouvrir le Grimoire & Chroniques">📖 ENCYCLOPÉDIE</button>
+        <button class="fs-btn" id="fsBtn" type="button" title="Plein écran">⛶ PLEIN ÉCRAN</button>
+      </div>
     </header>
 
     <div class="stage" id="stage">
@@ -275,6 +460,60 @@
       <span class="pill"><kbd>M</kbd> Musique/Son</span>
     </footer>
   </main>
+
+  <aside class="codex-drawer" id="codexDrawer" aria-label="Encyclopédie de la Clairière">
+    <div class="codex-head">
+      <h2>GRIMOIRE &amp; CHRONIQUES</h2>
+      <button class="fs-btn" id="codexCloseBtn" type="button">✕ FERMER</button>
+    </div>
+    <div class="codex-tabs">
+      <button class="codex-tab active" data-tab="sorts" type="button">13 SORTS</button>
+      <button class="codex-tab" data-tab="chroniques" type="button">10 CARTES</button>
+      <button class="codex-tab" data-tab="arcanes" type="button">ARBRE &amp; ULTI</button>
+    </div>
+    <div class="codex-body">
+      <div class="codex-pane active" id="tab-sorts">
+        <div class="codex-sec-title">LES 13 ÉLÉMENTS (2× CLIC = FUSION)</div>
+        <div class="codex-grid">
+          <div class="codex-card"><strong style="color:#ff7a3c">1 · FEU</strong><small>Brûlure continue &amp; braises</small></div>
+          <div class="codex-card"><strong style="color:#8fdcff">2 · GLACE</strong><small>Ralentit à 45% (survie)</small></div>
+          <div class="codex-card"><strong style="color:#4a8cff">3 · EAU</strong><small>Rapide + fort recul</small></div>
+          <div class="codex-card"><strong style="color:#ffe85c">4 · FOUDRE</strong><small>Éclair instantané en chaîne</small></div>
+          <div class="codex-card"><strong style="color:#b46cff">5 · ANTIGRAV</strong><small>Lévite puis écrase au sol</small></div>
+          <div class="codex-card"><strong style="color:#ff66c4">6 · TROU NOIR</strong><small>Aspire puis implose</small></div>
+          <div class="codex-card"><strong style="color:#e8c68e">7 · TERRE</strong><small>Rocher lourd brise-garde</small></div>
+          <div class="codex-card"><strong style="color:#4ef27a">8 · VENT</strong><small>Détruit flèches &amp; repousse</small></div>
+          <div class="codex-card"><strong style="color:#9aff33">9 · POISON</strong><small>Contagion à la mort</small></div>
+          <div class="codex-card"><strong style="color:#6bf0ff">0 · CRISTAL</strong><small>Ricochet prismatique (×7)</small></div>
+          <div class="codex-card"><strong style="color:#38f2a8">N · NATURE</strong><small>Ronces immobilisantes</small></div>
+          <div class="codex-card"><strong style="color:#e8e8d8">O · OS</strong><small>Mitraille &amp; squelette allié</small></div>
+          <div class="codex-card" style="grid-column:span 2"><strong style="color:#fff6b3">L · LUMIÈRE CÉLESTE</strong><small>Pilier solaire qui désintègre les ennemis</small></div>
+        </div>
+        <div class="codex-sec-title">FUSIONS LÉGENDAIRES</div>
+        <div class="codex-card"><strong style="color:#ffd56a">SOLEIL ARTIFICIEL (1+5+6)</strong><small>Tirez un Trou Noir dessus pour un Sursaut Gamma qui ricoche sur les cristaux !</small></div>
+        <div class="codex-card"><strong style="color:#6bd5ea">ÉCLIPSE TOTALE (6+L) · SINGULARITÉ (5+6)</strong><small>Aspire même les attaques de Boss et déclenche une onde cosmique.</small></div>
+        <div class="codex-card"><strong style="color:#ff66c4">BIG BANG ARCANIQUE (1+2+3+4+5+6)</strong><small>Expansion cosmique massive qui projette les ennemis aux confins.</small></div>
+      </div>
+
+      <div class="codex-pane" id="tab-chroniques">
+        <div class="codex-sec-title">LES 5 ACTES · 10 CARTES (MODE HISTOIRE)</div>
+        <div class="codex-card"><strong style="color:#ffd56a">ACTE I · TOUR D'ALDRIC &amp; CLAIRIÈRE</strong><small>Tutoriel mannequin → Eau &amp; Glace → Boss : <b>Pyroclaste</b> (Faible : Eau/Glace).</small></div>
+        <div class="codex-card"><strong style="color:#8fdcff">ACTE II · GLACIERS &amp; CAVERNE CRISTAL</strong><small>Lacs glissants + Ronces gelées (Feu) → Foudre &amp; Vent → Boss : <b>Roi Lich du Givre</b> (Faible : Feu/Foudre).</small></div>
+        <div class="codex-card"><strong style="color:#9aff33">ACTE III · SIÈGE, MARAIS &amp; CRYPTE</strong><small>Retour nocturne → Nécromancien → Nature/Poison/Os → Boss : <b>Seigneur Fangeux</b> (Faible : Feu/Vent/Nature) → Libère Aldric !</small></div>
+        <div class="codex-card"><strong style="color:#ff7a3c">ACTE IV · CALDEIRA &amp; SANCTUAIRE CÉLESTE</strong><small>Lave + Pylône Cristal → Terre/Cristal/Antigrav → Boss : <b>Titan Tellurique</b> (Faible : Eau/Vent/Grav) → Ciel : Lumière, Trou Noir &amp; Ulti R.</small></div>
+        <div class="codex-card"><strong style="color:#4ae3ff">ACTE V · CITADELLE DU NÉANT</strong><small>Boss final : <b>Malakor (Empereur du Néant)</b> — Mutation à 50% PV exigeant des fusions 3+ éléments !</small></div>
+      </div>
+
+      <div class="codex-pane" id="tab-arcanes">
+        <div class="codex-sec-title">ARBRE DES ARCANES (TOUCHE T)</div>
+        <div class="codex-card"><strong style="color:#8fdcff">BRANCHE ALCHIMIE</strong><small>Harmonie (-20% mana fusions) → Trinité (3 éléments) → Catalyseur (+30% faiblesses) → Divinité (4+ éléments).</small></div>
+        <div class="codex-card"><strong style="color:#38f2a8">BRANCHE CORPS &amp; ÉTHER</strong><small>Vitalité (+35 PV) → Flux d'Éther (+40% régén) → Pas d'Ombre (+2 Dash) → Égide (1 bouclier / 14s).</small></div>
+        <div class="codex-card"><strong style="color:#ffe85c">BRANCHE MAÎTRISE</strong><small>Érudition (+20% dégâts) → Célérité (-25% délai entre tirs).</small></div>
+        <div class="codex-sec-title">SORTS UNIQUES (U) &amp; ULTI (R)</div>
+        <div class="codex-card"><strong style="color:#ff66c4">LAME DU JUGEMENT · TRÉSOR DE BABYLONE · ESPACE INFINI</strong><small>Débloqués en campagne ou actifs dès le début en Survie/Sable (`Shift+U` pour changer). `R` : Made in Heaven !</small></div>
+      </div>
+    </div>
+  </aside>
 
   <div class="pvp-modal" id="pvpModal" role="dialog" aria-modal="true" aria-label="Salon 1V1 En Ligne">
     <div class="pvp-card">
@@ -336,6 +575,32 @@
             document.exitFullscreen().catch(() => {});
           }
         });
+      }
+      const codexBtn = document.getElementById('codexBtn');
+      const codexDrawer = document.getElementById('codexDrawer');
+      const codexCloseBtn = document.getElementById('codexCloseBtn');
+      if (codexBtn && codexDrawer) {
+        codexBtn.addEventListener('click', () => codexDrawer.classList.toggle('open'));
+        if (codexCloseBtn) codexCloseBtn.addEventListener('click', () => codexDrawer.classList.remove('open'));
+        if (document.querySelectorAll) {
+          document.querySelectorAll('.codex-tab').forEach((tb) => {
+            tb.addEventListener('click', () => {
+              document.querySelectorAll('.codex-tab').forEach((x) => x.classList.remove('active'));
+              document.querySelectorAll('.codex-pane').forEach((x) => x.classList.remove('active'));
+              tb.classList.add('active');
+              const pane = document.getElementById('tab-' + tb.dataset.tab);
+              if (pane) pane.classList.add('active');
+            });
+          });
+          document.querySelectorAll('.mode-chip').forEach((mc) => {
+            mc.addEventListener('click', () => {
+              const m = mc.dataset.launch;
+              if (m === '1v1') openPvpModal();
+              else if (m === 'histoire') resetGame('histoire', 'continue');
+              else if (m) resetGame(m, 'none');
+            });
+          });
+        }
       }
       const ctx = canvas.getContext('2d', { alpha: false });
       ctx.imageSmoothingEnabled = false;
