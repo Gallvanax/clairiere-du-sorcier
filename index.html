@@ -60,12 +60,12 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px 12px;
-      padding: 4px 10px;
-      background: linear-gradient(180deg, var(--panneau-haut) 0%, var(--panneau) 100%);
-      border: 1px solid var(--bordure);
-      border-radius: 7px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      gap: 6px 10px;
+      padding: 5px 10px;
+      background: var(--panneau);
+      border: 2px solid var(--bordure);
+      outline: 1px solid #000;
+      box-shadow: 0 3px 0 #050906;
     }
 
     .brand {
@@ -74,11 +74,10 @@
       gap: 8px;
     }
     .brand-gem {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       background: var(--emeraude);
-      box-shadow: 0 0 8px var(--emeraude), inset 2px 2px 0 #ffffff;
-      border: 1px solid #052014;
+      box-shadow: inset 2px 2px 0 #d6ffef, 2px 2px 0 #000;
       flex-shrink: 0;
     }
     .header-actions {
@@ -96,71 +95,83 @@
     .mode-chip {
       font-family: 'Silkscreen', ui-monospace, monospace;
       font-size: 0.60rem;
-      background: #0e1611;
+      background: #0c130e;
       color: var(--texte-discret);
       border: 1px solid var(--bordure);
-      border-radius: 4px;
-      padding: 3px 6px;
+      padding: 3px 7px;
+      box-shadow: 2px 2px 0 #040705;
       cursor: pointer;
-      transition: all 0.14s;
     }
     .mode-chip:hover {
       border-color: var(--or);
       color: var(--or);
-      background: #1b2416;
+      background: #1a1f14;
+    }
+    .mode-chip:active, .fs-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 #040705;
     }
     .mode-chip.story {
-      border-color: rgba(255, 213, 106, 0.55);
+      border-color: #9e8238;
       color: var(--or);
-      background: #231d0e;
+      background: #1d180c;
     }
     .mode-chip.rogue {
-      border-color: rgba(56, 242, 168, 0.45);
+      border-color: #247a56;
       color: var(--emeraude);
-      background: #0f241b;
+      background: #0c1f17;
     }
 
     .fs-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-family: 'Silkscreen', ui-monospace, monospace;
-      font-size: 0.62rem;
-      background: var(--panneau);
+      font-size: 0.60rem;
+      background: #0f1812;
       color: var(--texte);
       border: 1px solid var(--bordure-claire);
-      border-radius: 5px;
       padding: 4px 8px;
+      box-shadow: 2px 2px 0 #040705;
       cursor: pointer;
-      transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
     .fs-btn:hover {
       border-color: var(--or);
       color: var(--or);
-      background: #221d10;
+      background: #1e190d;
     }
     .fs-btn.accent {
-      border-color: var(--emeraude);
+      border-color: #2f9e6f;
       color: var(--emeraude);
-      background: #0e261c;
+      background: #0d2118;
     }
     .fs-btn.accent:hover {
-      background: #143628;
+      border-color: var(--emeraude);
       color: #ffffff;
     }
+    .px-ico {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      image-rendering: pixelated;
+    }
 
-    /* Tiroir Encyclopédie & Grimoire (Design Stitch Option 1 + 2) */
+    /* Manuel / Grimoire Latéral (Style Pixel-Art Rétro) */
     .codex-drawer {
       position: fixed;
       top: 0;
       right: 0;
       bottom: 0;
-      width: min(390px, 94vw);
-      background: #0e1711;
+      width: min(370px, 94vw);
+      background: #0c140f;
       border-left: 2px solid var(--bordure-claire);
-      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.85);
+      outline: 1px solid #000;
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.85);
       z-index: 30;
       display: flex;
       flex-direction: column;
       transform: translateX(105%);
-      transition: transform 0.22s ease;
+      transition: transform 0.16s steps(8, end);
     }
     .codex-drawer.open {
       transform: translateX(0);
@@ -169,72 +180,72 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px;
-      background: var(--panneau-haut);
-      border-bottom: 1px solid var(--bordure);
+      padding: 10px 12px;
+      background: var(--panneau);
+      border-bottom: 2px solid var(--bordure);
     }
     .codex-head h2 {
       font-family: 'Silkscreen', ui-monospace, monospace;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: var(--or);
       letter-spacing: 0.04em;
     }
     .codex-tabs {
       display: flex;
       gap: 4px;
-      padding: 8px 12px;
-      background: var(--panneau);
+      padding: 7px 10px;
+      background: #0a100c;
       border-bottom: 1px solid var(--bordure);
     }
     .codex-tab {
       flex: 1;
       font-family: 'Silkscreen', ui-monospace, monospace;
-      font-size: 0.58rem;
-      padding: 6px 4px;
-      background: #0d140f;
+      font-size: 0.56rem;
+      padding: 5px 4px;
+      background: #0f1712;
       color: var(--texte-discret);
       border: 1px solid var(--bordure);
-      border-radius: 4px;
+      box-shadow: 2px 2px 0 #040705;
       cursor: pointer;
     }
     .codex-tab.active {
-      background: #1d2e22;
+      background: #16291e;
       color: var(--emeraude);
       border-color: var(--emeraude);
     }
     .codex-body {
       flex: 1;
       overflow-y: auto;
-      padding: 12px;
-      font-size: 0.76rem;
-      line-height: 1.45;
+      padding: 10px;
+      font-size: 0.74rem;
+      line-height: 1.42;
     }
-    .codex-pane { display: none; flex-direction: column; gap: 10px; }
+    .codex-pane { display: none; flex-direction: column; gap: 8px; }
     .codex-pane.active { display: flex; }
     .codex-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
+      gap: 5px;
     }
     .codex-card {
       background: var(--panneau);
       border: 1px solid var(--bordure);
-      border-radius: 5px;
-      padding: 7px 8px;
+      box-shadow: 2px 2px 0 #050906;
+      padding: 6px 7px;
     }
     .codex-card strong {
       font-family: 'Silkscreen', ui-monospace, monospace;
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       display: block;
       margin-bottom: 2px;
     }
     .codex-card small {
       color: var(--texte-discret);
-      font-size: 0.68rem;
+      font-size: 0.67rem;
     }
     .codex-sec-title {
       font-family: 'Silkscreen', ui-monospace, monospace;
-      font-size: 0.66rem;
+      font-size: 0.62rem;
       color: var(--or);
       margin-top: 4px;
       border-bottom: 1px solid var(--bordure);
@@ -440,8 +451,14 @@
         <button class="mode-chip story" data-launch="histoire" type="button">5:HISTOIRE</button>
       </div>
       <div class="header-actions">
-        <button class="fs-btn accent" id="codexBtn" type="button" title="Ouvrir le Grimoire & Chroniques">📖 ENCYCLOPÉDIE</button>
-        <button class="fs-btn" id="fsBtn" type="button" title="Plein écran">⛶ PLEIN ÉCRAN</button>
+        <button class="fs-btn accent" id="codexBtn" type="button" title="Manuel du Sorcier">
+          <svg class="px-ico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="6" height="6" fill="#ffd56a"/><rect x="2" y="2" width="4" height="4" fill="#1b271f"/><rect x="3" y="3" width="2" height="1" fill="#38f2a8"/><rect x="3" y="5" width="2" height="1" fill="#38f2a8"/></svg>
+          MANUEL
+        </button>
+        <button class="fs-btn" id="fsBtn" type="button" title="Plein écran">
+          <svg class="px-ico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="2" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="2" fill="currentColor"/><rect x="5" y="1" width="2" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="2" fill="currentColor"/><rect x="1" y="6" width="2" height="1" fill="currentColor"/><rect x="1" y="5" width="1" height="2" fill="currentColor"/><rect x="5" y="6" width="2" height="1" fill="currentColor"/><rect x="6" y="5" width="1" height="2" fill="currentColor"/></svg>
+          ECRAN
+        </button>
       </div>
     </header>
 
@@ -463,8 +480,8 @@
 
   <aside class="codex-drawer" id="codexDrawer" aria-label="Encyclopédie de la Clairière">
     <div class="codex-head">
-      <h2>GRIMOIRE &amp; CHRONIQUES</h2>
-      <button class="fs-btn" id="codexCloseBtn" type="button">✕ FERMER</button>
+      <h2>MANUEL DU SORCIER</h2>
+      <button class="fs-btn" id="codexCloseBtn" type="button">FERMER</button>
     </div>
     <div class="codex-tabs">
       <button class="codex-tab active" data-tab="sorts" type="button">13 SORTS</button>
@@ -736,6 +753,9 @@
           },
           blip(pitch = 460) {
             tone('square', pitch, pitch * 1.05, 0.028, 0.025);
+          },
+          step() {
+            noise(0.024, 520, 2.2, 0.018);
           },
           tickBgm(dt, theme) {
             if (muted || !actx || actx.state !== 'running') return;
@@ -1822,156 +1842,156 @@
 
       const STORY_MAPS = [
         {
-          id: 1, act: 1, rankIdx: 0, biome: 'tour_aldric', interior: true, name: 'TOUR D ALDRIC', short: 'TOUR',
+          id: 1, act: 1, rankIdx: 0, biome: 'tour_aldric', interior: true, name: 'TOUR D ALDRIC', short: 'TOUR', sub: 'SOUS LES ETAGERES POUSSIEREUSES',
           shrineColor: '#ffd56a', shrineSpells: [], guardGoal: 0, guardPool: [], bossType: null,
           exitLabel: 'PORTE CLAIRIERE', exitPos: 'south',
           puzzle: { kind: 'dummy', x: 718, y: 446, needElem: 0, hp: 3, label: 'MANNEQUIN (FEU)' },
           introLines: [
-            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#ffd56a', l1: 'BONJOUR KAEL! LES 5 SCEAUX TREMBLENT.', l2: 'TESTE TA BOULE DE FEU SUR LE MANNEQUIN!' }
+            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#ffd56a', l1: 'KAEL... TU AS SENTI LE SOL TREMBLER?', l2: 'MONTRE-MOI TA FLAMME SUR LE MANNEQUIN.' }
           ],
           puzzleDoneLines: [
-            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#38f2a8', l1: 'BIEN JOUE! (+1 PT DE SAVOIR - TOUCHE T)', l2: 'LA CLAIRIERE EST ATTAQUEE! SORS AU SUD!' }
+            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#38f2a8', l1: 'PAS MAL. MAIS DES CRIS VIENNENT DE LA COUR!', l2: 'FILE AU SUD, JE TE REJOINS DES QUE JE PEUX.' }
           ]
         },
         {
-          id: 2, act: 1, rankIdx: 0, biome: 'clairiere_story', interior: false, name: 'ACADEMIE CLAIRIERE', short: 'CLAIRIERE',
+          id: 2, act: 1, rankIdx: 0, biome: 'clairiere_story', interior: false, name: 'ACADEMIE CLAIRIERE', short: 'CLAIRIERE', sub: 'LA COUR DES APPRENTIS',
           shrineColor: '#4ae3ff', shrineSpells: [2, 1], guardGoal: 5, guardPool: ['normal'],
           bossType: 'pyro', bossHp: 700, shieldMax: 200, weak: [2, 1], resist: [0],
           rewardUnique: -1, rewardUlt: false, exitLabel: 'CHEMIN GLACIERS', exitPos: 'north',
           puzzle: { kind: 'brazier', x: 520, y: 340, needElem: 2, hp: 1, label: 'BRASIER (EAU)' },
           introLines: [
-            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#ffd56a', l1: 'LE PYROCLASTE ASSIEGE L ACADEMIE!', l2: 'VA AU SANCTUAIRE EST (E) : EAU ET GLACE!' }
+            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#ffd56a', l1: 'LE PYROCLASTE A FRANCHI LA LISIERE!', l2: 'LE FEU NE LUI FERA RIEN. COURS AU PUITS A L EST.' }
           ],
           shrineLines: [
-            { speaker: 'SANCTUAIRE', portrait: 'kael', col: '#4ae3ff', l1: 'APPRIS : EAU (3) ET GLACE (2)!', l2: 'ASTUCE : ETEINS LE BRASIER A L EAU (+1 PS)!' }
+            { speaker: 'KAEL', portrait: 'kael', col: '#4ae3ff', l1: 'L EAU ET LE GIVRE... CA CIRCULE DANS MES MAINS!', l2: 'JE PEUX ETEINDRE CE BRASIER ET LEUR TENIR TETE.' }
           ],
           bossLines: [
-            { speaker: 'PYROCLASTE', portrait: 'pyro', col: '#ff7a3c', l1: 'UN APPRENTI VEUT ETEINDRE MES FLAMMES?', l2: 'JE VAIS REDUITE L ACADEMIE EN CENDRES!' }
+            { speaker: 'PYROCLASTE', portrait: 'pyro', col: '#ff7a3c', l1: 'UN GAMIN AVEC UNE BAGUETTE EN BOIS?', l2: 'TU VAS FONDRE AVANT MEME DE ME TOUCHER!' }
           ],
           winLines: [
-            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#38f2a8', l1: 'BRAVO (+2 PS)! TU ES MAINTENANT INITIE!', l2: 'PRENDS LE CHEMIN NORD VERS LES GLACIERS!' }
+            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#38f2a8', l1: 'BIEN JOUE, KAEL. LE PREMIER LIEUTENANT EST TOMBE.', l2: 'LE SENTIER NORD MENE AUX GLACIERS. SOIS PRUDENT.' }
           ]
         },
         {
-          id: 3, act: 2, rankIdx: 1, biome: 'glacier', interior: false, name: 'GLACIERS ASTRALIS', short: 'GLACIERS',
+          id: 3, act: 2, rankIdx: 1, biome: 'glacier', interior: false, name: 'GLACIERS ASTRALIS', short: 'GLACIERS', sub: 'TERRES MORTES DU NORD',
           shrineColor: '#8fdcff', shrineSpells: [], guardGoal: 0, guardPool: [], bossType: null,
           exitLabel: 'GROTTE CRISTAL', exitPos: 'north',
           puzzle: { kind: 'brambles', x: 640, y: 185, needElem: 0, hp: 2, label: 'RONCES GELEES (FEU)' },
           introLines: [
-            { speaker: 'ALDRIC (ASTRAL)', portrait: 'aldric', col: '#8fdcff', l1: 'ATTENTION : LES LACS DE GLACE GLISSENT!', l2: 'BRULE LES RONCES AU NORD AU FEU (1)!' }
+            { speaker: 'ALDRIC (ASTRAL)', portrait: 'aldric', col: '#8fdcff', l1: 'MA VOIX PORTE MAL DANS CE BLIZZARD...', l2: 'DES RONCES DE GIVRE BLOQUENT LA GROTTE AU NORD.' }
           ],
           puzzleDoneLines: [
-            { speaker: 'KAEL', portrait: 'kael', col: '#ffd56a', l1: 'LES RONCES ONT FONDU! (+1 PT DE SAVOIR)', l2: 'L ENTREE DE LA CAVERNE DE CRISTAL S OUVRE!' }
+            { speaker: 'KAEL', portrait: 'kael', col: '#ffd56a', l1: 'LA GLACE A CEDE SOUS LA CHALEUR.', l2: 'LA CAVERNE BRILLE A L INTERIEUR... J Y VAIS.' }
           ]
         },
         {
-          id: 4, act: 2, rankIdx: 1, biome: 'caverne_cristal', interior: true, name: 'CAVERNE DE CRISTAL', short: 'CAVERNE',
+          id: 4, act: 2, rankIdx: 1, biome: 'caverne_cristal', interior: true, name: 'CAVERNE DE CRISTAL', short: 'CAVERNE', sub: 'LES VEINES D ETHER',
           shrineColor: '#ffe85c', shrineSpells: [3, 7], guardGoal: 5, guardPool: ['yeti', 'archer'],
           bossType: 'frost', bossHp: 1020, shieldMax: 300, weak: [0, 3], resist: [1, 2],
           rewardUnique: 0, rewardUlt: false, exitLabel: 'RETOUR URGENT', exitPos: 'north',
           introLines: [
-            { speaker: 'ALDRIC (ASTRAL)', portrait: 'aldric', col: '#ffe85c', l1: 'TOUCHE LE SANCTUAIRE EST POUR APPRENDRE', l2: 'LA FOUDRE (4) ET LE VENT (8)!' }
+            { speaker: 'ALDRIC (ASTRAL)', portrait: 'aldric', col: '#ffe85c', l1: 'LES CRISTAUX CHANTENT LA FOUDRE ET LE VENT.', l2: 'TOUCHE L AUTEL A L EST AVANT QUE LE FROID NE T ETEIGNE.' }
           ],
           shrineLines: [
-            { speaker: 'SANCTUAIRE', portrait: 'kael', col: '#ffe85c', l1: 'APPRIS : FOUDRE (4) ET VENT (8)!', l2: 'PREPARE-TOI : LE ROI LICH S EVEILLE!' }
+            { speaker: 'KAEL', portrait: 'kael', col: '#ffe85c', l1: 'L AIR CREPITE AUTOUR DE MON BATON...', l2: 'QUELQUE CHOSE DE MASSIF APPROCHE DANS LE NOIR!' }
           ],
           bossLines: [
-            { speaker: 'ROI LICH GIVRE', portrait: 'frost', col: '#8fdcff', l1: 'CES CRISTAUX SERONT TON TOMBEAU!', l2: 'MON BOUCLIER RESISTE A LA GLACE!' }
+            { speaker: 'ROI LICH GIVRE', portrait: 'frost', col: '#8fdcff', l1: 'LE SILENCE REGNAIT ICI DEPUIS MILLE ANS.', l2: 'TA CHALEUR M INSUPPORTE. GELE SUR PLACE!' }
           ],
           winLines: [
-            { speaker: 'ALERTE!', portrait: 'aldric', col: '#ff5c5c', l1: 'LAME DU JUGEMENT (U) +2 PS! URGENCE :', l2: 'LA CLAIRIERE EST ATTAQUEE DE NUIT!' }
+            { speaker: 'ALDRIC (ASTRAL)', portrait: 'aldric', col: '#ff5c5c', l1: 'KAEL! REVIENS VITE! LA CLAIRIERE BRULE!', l2: 'UN NECROMANCIEN FORCE LES PORTES DE LA TOUR!' }
           ]
         },
         {
-          id: 5, act: 3, rankIdx: 2, biome: 'clairiere_assiegee', interior: false, name: 'CLAIRIERE ASSIEGEE', short: 'SIEGE',
+          id: 5, act: 3, rankIdx: 2, biome: 'clairiere_assiegee', interior: false, name: 'CLAIRIERE ASSIEGEE', short: 'SIEGE', sub: 'SOUS LA LUNE DE CENDRE',
           shrineColor: '#ff5c5c', shrineSpells: [], guardGoal: 6, guardPool: ['imp', 'archer', 'colosse'],
           bossType: 'necro', bossHp: 1220, shieldMax: 360, weak: [0, 3, 7], resist: [5, 8],
           rewardUnique: -1, rewardUlt: false, exitLabel: 'PONT DES MARAIS', exitPos: 'north',
           introLines: [
-            { speaker: 'KAEL', portrait: 'kael', col: '#ff7a3c', l1: 'L ACADEMIE BRULE! OU EST MAITRE ALDRIC?!', l2: 'UN NECROMANCIEN L A ENLEVE VERS LES MARAIS!' }
+            { speaker: 'KAEL', portrait: 'kael', col: '#ff7a3c', l1: 'NON... LA TOUR EST VIDE. MAITRE ALDRIC?!', l2: 'CES TRACES DE CENDRE MENENT VERS LES MARAIS!' }
           ],
           bossLines: [
-            { speaker: 'NECROMANCIEN', portrait: 'necro', col: '#ff66c4', l1: 'TON MAITRE POURRIT DEJA DANS MA CRYPTE!', l2: 'TU NE LE SAUVERAS JAMAIS!' }
+            { speaker: 'NECROMANCIEN', portrait: 'necro', col: '#ff66c4', l1: 'TROP TARD, PETIT SORCIER! LE VIEUX EST A NOUS.', l2: 'TU REJOINDRAS MON ARMEE D OS CE SOIR!' }
           ],
           winLines: [
-            { speaker: 'KAEL', portrait: 'kael', col: '#38f2a8', l1: 'TU ES DEVENU MAGE (+2 PS)! CARTE (C) ACTIVE!', l2: 'EN ROUTE VERS LES MARAIS DE MORVANE!' }
+            { speaker: 'KAEL', portrait: 'kael', col: '#38f2a8', l1: 'IL A PARLE D UNE CRYPTE AU FOND DES MARAIS.', l2: 'TIENS BON ALDRIC, J ARRIVE!' }
           ]
         },
         {
-          id: 6, act: 3, rankIdx: 2, biome: 'marais', interior: false, name: 'MARAIS DE MORVANE', short: 'MARAIS',
+          id: 6, act: 3, rankIdx: 2, biome: 'marais', interior: false, name: 'MARAIS DE MORVANE', short: 'MARAIS', sub: 'EAUX STAGNANTES ET POISON',
           shrineColor: '#9aff33', shrineSpells: [10, 8, 11], guardGoal: 7, guardPool: ['slime', 'archer', 'colosse'],
           bossType: 'swamp', bossHp: 1380, shieldMax: 420, weak: [0, 7, 10], resist: [8, 2],
           rewardUnique: 1, rewardUlt: false, exitLabel: 'ESCALIER CRYPTE', exitPos: 'north',
           puzzle: { kind: 'totem', x: 470, y: 540, needElem: 0, hp: 2, label: 'TOTEM TOXIQUE (FEU)' },
           introLines: [
-            { speaker: 'KAEL', portrait: 'kael', col: '#9aff33', l1: 'EVITE LES FLAQUES D ACIDE VERTE!', l2: 'VA AU SANCTUAIRE EST : NATURE, POISON, OS!' }
+            { speaker: 'KAEL', portrait: 'kael', col: '#9aff33', l1: 'L ODEUR EST INSUPPORTABLE... ET L ACIDE RONGE TOUT.', l2: 'UN ANCIEN AUTEL VERDOYANT LUIT ENCORE A L EST.' }
           ],
           shrineLines: [
-            { speaker: 'SANCTUAIRE', portrait: 'kael', col: '#9aff33', l1: 'APPRIS : NATURE (N), POISON (9), OS (O)!', l2: 'PURIFIE LE TOTEM AU FEU POUR +1 PS!' }
+            { speaker: 'KAEL', portrait: 'kael', col: '#9aff33', l1: 'RONCES, VENIN ET OS... LA MAGIE DES MARAIS M OBEIT.', l2: 'BRULONS CE TOTEM ET FORCONS LE PASSAGE!' }
           ],
           bossLines: [
-            { speaker: 'SEIGNEUR FANGEUX', portrait: 'swamp', col: '#9aff33', l1: 'GRAAAH! PERSONNE NE PASSE VERS LA CRYPTE!', l2: 'MON ACIDE DISSOUT MEME LES MAGES!' }
+            { speaker: 'SEIGNEUR FANGEUX', portrait: 'swamp', col: '#9aff33', l1: 'GRAAAH! CHAIR FRAICHE DANS MA BOUE!', l2: 'PERSONNE NE DESCEND DANS LA CRYPTE!' }
           ],
           winLines: [
-            { speaker: 'KAEL', portrait: 'kael', col: '#ffd56a', l1: 'TRESOR DE BABYLONE (SHIFT+U) +2 PS!', l2: 'DESCENDS DANS LA CRYPTE LIBERER ALDRIC!' }
+            { speaker: 'KAEL', portrait: 'kael', col: '#ffd56a', l1: 'LA VOIE EST LIBRE! L ESCALIER DE LA CRYPTE', l2: 'EST JUSTE AU NORD. MAITRE ALDRIC EST LA-BAS!' }
           ]
         },
         {
-          id: 7, act: 3, rankIdx: 2, biome: 'crypte_aldric', interior: true, name: 'CRYPTE D ALDRIC', short: 'CRYPTE',
+          id: 7, act: 3, rankIdx: 2, biome: 'crypte_aldric', interior: true, name: 'CRYPTE D ALDRIC', short: 'CRYPTE', sub: 'CACHOT DU SCEAU VIOLET',
           shrineColor: '#b44cff', shrineSpells: [], guardGoal: 0, guardPool: [], bossType: null,
           exitLabel: 'TUNNEL VOLCAN', exitPos: 'north',
           puzzle: { kind: 'seal', x: 640, y: 375, needElem: 3, hp: 2, label: 'SCEAU CAGE (FOUDRE)' },
           introLines: [
-            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#b44cff', l1: 'KAEL! MALAKOR - MON ANCIEN APPRENTI -', l2: 'EST DEVENU L EMPEREUR DU NEANT!' },
-            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#b44cff', l1: 'IL M A ENFERME DANS CETTE CAGE RUNIQUE!', l2: 'BRISE LE SCEAU AU NORD A LA FOUDRE (4)!' }
+            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#b44cff', l1: 'KAEL... TU DOIS SAVOIR LA VERITE. L EMPEREUR,', l2: 'C EST MALAKOR. MON ANCIEN APPRENTI.' },
+            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#b44cff', l1: 'IL M A ENFERME ICI AVEC UN VERROU D OMBRE.', l2: 'FRAPPE LE SCEAU AU NORD D UN ECLAIR DE FOUDRE!' }
           ],
           puzzleDoneLines: [
-            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#38f2a8', l1: 'JE SUIS LIBRE! (+2 PS) SEUL TOI PEUX', l2: 'ARRETER MALAKOR! VA AU VOLCAN AU NORD!' }
+            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#38f2a8', l1: 'MERCI MON GARCON... TU M AS DEJA DEPASSE.', l2: 'MALAKOR SE CACHE AU-DELA DU VOLCAN. ON Y VA.' }
           ]
         },
         {
-          id: 8, act: 4, rankIdx: 3, biome: 'volcan', interior: false, name: 'CALDEIRA VOLCAN', short: 'VOLCAN',
+          id: 8, act: 4, rankIdx: 3, biome: 'volcan', interior: false, name: 'CALDEIRA VOLCAN', short: 'VOLCAN', sub: 'LA FORGE D OBSIDIENNE',
           shrineColor: '#6bf0ff', shrineSpells: [6, 9, 4], guardGoal: 8, guardPool: ['imp', 'colosse'],
           bossType: 'titan', bossHp: 1700, shieldMax: 520, weak: [2, 7, 4, 10], resist: [6, 3, 9],
           rewardUnique: -1, rewardUlt: false, exitLabel: 'ASCENSEUR CIEL', exitPos: 'north',
           puzzle: { kind: 'pylon', x: 520, y: 330, needElem: 9, hp: 2, label: 'PYLONE CRISTAL (0)' },
           introLines: [
-            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#ff7a3c', l1: 'LES LACS DE LAVE BRULENT! VA A L EST', l2: 'POUR TERRE, CRISTAL ET ANTIGRAVITE!' }
+            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#ff7a3c', l1: 'LA ROCHE EN FUSION NE PARDONNE PAS.', l2: 'EVEILLE LA TERRE, LE CRISTAL ET LA GRAVITE A L EST.' }
           ],
           shrineLines: [
-            { speaker: 'SANCTUAIRE', portrait: 'kael', col: '#6bf0ff', l1: 'APPRIS : TERRE (7), CRISTAL (0), GRAV (5)!', l2: 'CHARGE LE PYLONE AU CRISTAL (+2 PS)!' }
+            { speaker: 'KAEL', portrait: 'kael', col: '#6bf0ff', l1: 'LA GRAVITE ELLE-MEME SE PLIE A MA VOLONTE...', l2: 'JE SENS LE SOL VIBRER. LE TITAN SE REVEILLE!' }
           ],
           bossLines: [
-            { speaker: 'TITAN TELLURIQUE', portrait: 'titan', col: '#4ef27a', l1: 'LA MONTAGNE S ECROULE SOUS MES PAS!', l2: 'TU N ATTEINDRAS JAMAIS LE CIEL!' }
+            { speaker: 'TITAN TELLURIQUE', portrait: 'titan', col: '#4ef27a', l1: 'LES ETOILES NE SONT PAS POUR LES MORTELS.', l2: 'JE VAIS T ENSEVELIR SOUS LA MONTAGNE!' }
           ],
           winLines: [
-            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#4ae3ff', l1: 'HAUT MAGE (+2 PS)! MONTE PAR L ASCENSEUR', l2: 'NORD VERS LE SANCTUAIRE CELESTE!' }
+            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#4ae3ff', l1: 'LA MONTAGNE S INCLINE DEVANT TOI, HAUT MAGE.', l2: 'L ASCENSEUR CELESTE AU NORD NOUS ATTEND.' }
           ]
         },
         {
-          id: 9, act: 4, rankIdx: 3, biome: 'sanctuaire_celeste', interior: false, name: 'SANCTUAIRE CELESTE', short: 'CIEL',
+          id: 9, act: 4, rankIdx: 3, biome: 'sanctuaire_celeste', interior: false, name: 'SANCTUAIRE CELESTE', short: 'CIEL', sub: 'AU-DESSUS DES NUAGES D OR',
           shrineColor: '#fff6b3', shrineSpells: [12, 5], guardGoal: 0, guardPool: [], bossType: null,
           rewardUnique: 2, rewardUlt: true, exitLabel: 'FAILLE DU NEANT', exitPos: 'north',
           introLines: [
-            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#fff6b3', l1: 'GRAVITE REDUITE! TOUCHE L AUTEL EST POUR', l2: 'LUMIERE, TROU NOIR, ESPACE INFINI ET ULTI R!' }
+            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#fff6b3', l1: 'ICI RESIDENT LES DEUX DERNIERS ARCANES :', l2: 'LA LUMIERE PURE ET LE TROU NOIR. PRENDS-LES.' }
           ],
           shrineLines: [
-            { speaker: 'AUTEL CELESTE', portrait: 'kael', col: '#fff6b3', l1: '13 ELEMENTS + ESPACE INFINI + ULTI R (+2 PS)!', l2: 'LA FAILLE DU NEANT EST OUVERTE AU NORD!' }
+            { speaker: 'KAEL', portrait: 'kael', col: '#fff6b3', l1: 'JE VOIS TOUT... LE TEMPS, L ESPACE, LES ETOILES.', l2: 'MALAKOR M ATTEND DERRIERE LA FAILLE AU NORD.' }
           ]
         },
         {
-          id: 10, act: 5, rankIdx: 4, biome: 'neant', interior: false, name: 'CITADELLE DU NEANT', short: 'NEANT',
+          id: 10, act: 5, rankIdx: 4, biome: 'neant', interior: false, name: 'CITADELLE DU NEANT', short: 'NEANT', sub: 'LA FIN DE TOUTE MAGIE',
           shrineColor: '#4ae3ff', shrineSpells: [], guardGoal: 6, guardPool: ['wraith', 'colosse'],
           bossType: 'void', bossHp: 2250, shieldMax: 680, weak: [12, 9, 3], resist: [5, 4],
           rewardUnique: -1, rewardUlt: false, exitLabel: 'RETOUR CLAIRIERE', exitPos: 'north',
           introLines: [
-            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#4ae3ff', l1: 'VOICI L EMPEREUR DU NEANT, KAEL!', l2: 'DEBLOQUE TRINITE (T) POUR SES 50% PV!' }
+            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#4ae3ff', l1: 'NOUS Y SOMMES, KAEL. QUAND MALAKOR FAIBLIRA,', l2: 'SEULES LES GRANDES FUSIONS POURRONT LE PERCER!' }
           ],
           bossLines: [
-            { speaker: 'MALAKOR (NEANT)', portrait: 'void', col: '#4ae3ff', l1: 'ALDRIC T A ENVOYE MOURIR A SA PLACE?', l2: 'JE VAIS EFFACER TA MAGIE DE L EXISTENCE!' }
+            { speaker: 'MALAKOR', portrait: 'void', col: '#4ae3ff', l1: 'ALDRIC T A ENVOYE FINIR SON TRAVAIL?', l2: 'VIENS! MONTRONS-NOUS QUI MERITE LA COURONNE!' }
           ],
           winLines: [
-            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#ffd56a', l1: 'LE NEANT EST SCELLE! TU ES DEVENU', l2: 'LE GRAND ARCHIMAGE DE LA CLAIRIERE!' }
+            { speaker: 'MAITRE ALDRIC', portrait: 'aldric', col: '#ffd56a', l1: 'LES CINQ SCEAUX SONT REFORMES... C EST FINI.', l2: 'BIENVENUE PARMI LES ARCHIMAGES, KAEL.' }
           ]
         }
       ];
@@ -1994,6 +2014,11 @@
       let storyShieldTimer = 0;
       let hitstopTimer = 0;
       let biomeAmbAccum = 0;
+      let zoneCard = { title: '', sub: '', col: '#ffd56a', timer: 0, maxTimer: 2.6 };
+      let comboCount = 0;
+      let comboTimer = 0;
+      let castKickX = 0;
+      let castKickY = 0;
 
       function updateBiomeAmbiance(dt) {
         biomeAmbAccum += dt;
@@ -2179,7 +2204,7 @@
         solarBeams.length = 0;
         laserSweeps.length = 0;
         saveStoryProgress();
-        showBanner('ACTE ' + sm.act + ' : ' + sm.name, sm.shrineColor, 2.8);
+        zoneCard = { title: 'ACTE ' + sm.act + ' - ' + sm.name, sub: sm.sub || '', col: sm.shrineColor, timer: 2.6, maxTimer: 2.6 };
         SFX.discovery();
       }
       function hitStoryPuzzle(x, y, radius, dcfg) {
@@ -5627,6 +5652,8 @@
 
         if (!freeCast) player.mana -= manaCost;
         player.castCooldown = cfg.cooldown * getStoryCdMult();
+        castKickX = -dx * 1.6;
+        castKickY = -dy * 1.1;
         SFX.cast(cfg);
         if (gameMode === '1v1' && pvpMode === 'online') {
           PvPNet.broadcast({
@@ -6553,8 +6580,10 @@
               }
             }
           }
-          player.ult = Math.min(player.maxUlt, player.ult + (sk.kind === 'boss' ? 35 : 9));
+          player.ult = Math.min(player.maxUlt, player.ult + (sk.kind === 'boss' ? 35 : (9 + Math.min(6, Math.floor(comboCount / 3)))));
           kills += (sk.kind === 'boss' ? 5 : (sk.kind === 'colosse' ? 2 : 1));
+          comboCount++;
+          comboTimer = 3.2;
           // Laisser un tas d'os au sol pour la Nécromancie (Os) !
           if (bonePiles.length >= 36) bonePiles.shift();
           bonePiles.push({ x: sk.x, y: sk.y });
@@ -6658,6 +6687,8 @@
           return;
         }
         player.hp = Math.max(0, player.hp - dmg);
+        comboCount = 0;
+        comboTimer = 0;
         player.invulnTimer = 0.55;
         addScreenShake(2.4);
         SFX.playerHurt();
@@ -7128,6 +7159,13 @@
       function updateGame(dt) {
         elapsedTime += dt;
         if (bannerTimer > 0) bannerTimer -= dt;
+        if (zoneCard.timer > 0) zoneCard.timer = Math.max(0, zoneCard.timer - dt);
+        if (comboTimer > 0) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) comboCount = 0;
+        }
+        castKickX *= 0.78;
+        castKickY *= 0.78;
         updateBiomeAmbiance(dt);
 
         if (player.etherTimer > 0) {
@@ -7196,6 +7234,7 @@
             player.dustTimer -= dt;
             if (player.dustTimer <= 0) {
               player.dustTimer += 0.111;
+              if (frameCount % 2 === 0) SFX.step();
               spawnParticle(player.x + randRange(-2.5, 2.5), player.y - 1, -moveX * randRange(6, 15) + randRange(-5, 5), -randRange(4, 12), randRange(0.24, 0.36), Math.random() < 0.5 ? '#62ab55' : '#36702f', Math.random() < 0.7 ? 1 : 2, 0);
             }
           } else {
@@ -8228,14 +8267,26 @@
               ? (isHurt ? SPRITES.wizHurtR : SPRITES.wizR)
               : (isHurt ? SPRITES.wizHurtL : SPRITES.wizL);
 
-            const px = Math.round(player.x - 6) - camX;
-            const py = Math.round(player.y - 16 - bounce) - camY;
+            const px = Math.round(player.x - 6 + castKickX) - camX;
+            const py = Math.round(player.y - 16 - bounce + castKickY) - camY;
             ctx.drawImage(bank[frameIdx], px, py);
           }
         }
 
-        // Teinte Jour -> Crépuscule -> Nuit -> Lune Rouge (appliquée AVANT les sorts lumineux !)
+        // Teinte Jour -> Crépuscule -> Nuit -> Lune Rouge + Ambiance Lumineuse par Biome
         renderDayNightTint();
+        if (gameMode === 'histoire') {
+          const bTint = currentWorldBiome === 'tour_aldric' ? 'rgba(255, 196, 110, 0.06)'
+            : (currentWorldBiome === 'glacier' || currentWorldBiome === 'caverne_cristal' ? 'rgba(110, 195, 255, 0.08)'
+            : (currentWorldBiome === 'clairiere_assiegee' || currentWorldBiome === 'crypte_aldric' ? 'rgba(22, 8, 32, 0.24)'
+            : (currentWorldBiome === 'marais' ? 'rgba(28, 64, 34, 0.14)'
+            : (currentWorldBiome === 'volcan' ? 'rgba(180, 48, 16, 0.12)'
+            : (currentWorldBiome === 'neant' ? 'rgba(18, 6, 38, 0.18)' : null)))));
+          if (bTint) {
+            ctx.fillStyle = bTint;
+            ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+          }
+        }
 
         // Cristal lumineux du bâton (brille dans la nuit !)
         if (gameState !== 'mort' && !(player.invulnTimer > 0 && player.dashTimer <= 0 && (frameCount % 2 === 1))) {
@@ -9425,6 +9476,22 @@
         }
         drawPixelText(ctx, ultReady ? 'R:ULT!' : 'R:ULT', barX + 66, ultY - 1, ultReady ? '#ffd56a' : '#7f9681', 1, '#09100b');
         drawPixelText(ctx, kills + ' OS', barX, 28, '#e8e8d8', 1, '#09100b');
+        if (comboCount >= 3) {
+          const cCol = comboCount >= 10 ? '#ff66c4' : (comboCount >= 6 ? '#4ae3ff' : '#ffd56a');
+          drawPixelText(ctx, 'X' + comboCount, barX + 38, 28, cCol, 1, '#09100b');
+        }
+        if (zoneCard.timer > 0) {
+          const a = zoneCard.timer < 0.5 ? (zoneCard.timer / 0.5) : (zoneCard.timer > zoneCard.maxTimer - 0.35 ? ((zoneCard.maxTimer - zoneCard.timer) / 0.35) : 1);
+          ctx.globalAlpha = clamp(a, 0, 1);
+          ctx.fillStyle = 'rgba(7, 11, 14, 0.84)';
+          ctx.fillRect(46, 52, 228, 28);
+          ctx.fillStyle = zoneCard.col;
+          ctx.fillRect(46, 52, 228, 1);
+          ctx.fillRect(46, 79, 228, 1);
+          drawCenteredText(ctx, zoneCard.title, 57, zoneCard.col, 1, '#050806');
+          if (zoneCard.sub) drawCenteredText(ctx, zoneCard.sub, 68, '#d9e7d6', 1, '#050806');
+          ctx.globalAlpha = 1;
+        }
         if (gameMode === 'histoire') {
           const sm = STORY_MAPS[Math.min(storyMapIdx, STORY_MAPS.length - 1)];
           const shPt = getStoryShrinePoint(sm);
