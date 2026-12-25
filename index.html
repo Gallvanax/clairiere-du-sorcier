@@ -2766,14 +2766,14 @@
         if (m.isUnique) {
           SFX.chainZap();
           if (m.uIdx === 0) {
-            enemyHazards.push({ kind: 'necro_curse', x: cx, y: cy, radius: 34, vie: 0.75, vieMax: 0.75 });
+            enemyHazards.push({ kind: 'necro_curse', x: cx, y: cy, radius: 34, vie: 0.75, vieMax: 0.75, visualOnly: true });
           } else if (m.uIdx === 1) {
             for (let s = -2; s <= 2; s++) {
               const a = baseAng + s * 0.14;
-              enemyProjectiles.push({ x: m.sx, y: m.sy, vx: Math.cos(a) * 185, vy: Math.sin(a) * 185, radius: 3, damage: 12, color: '#ffd56a', core: '#ffffff', life: 1.8 });
+              enemyProjectiles.push({ x: m.sx, y: m.sy, vx: Math.cos(a) * 185, vy: Math.sin(a) * 185, radius: 3, damage: 12, color: '#ffd56a', core: '#ffffff', life: 1.8, visualOnly: true });
             }
           } else {
-            enemyHazards.push({ kind: 'void_vortex', x: cx, y: cy, radius: 38, vie: 1.2, vieMax: 1.2 });
+            enemyHazards.push({ kind: 'void_vortex', x: cx, y: cy, radius: 38, vie: 1.2, vieMax: 1.2, visualOnly: true });
           }
           return;
         }
@@ -2787,17 +2787,17 @@
 
         if (hasBlackHole) {
           SFX.bossSpawn();
-          enemyHazards.push({ kind: 'void_vortex', x: cx, y: cy, radius: count >= 2 ? 34 : 28, vie: 1.25, vieMax: 1.25 });
+          enemyHazards.push({ kind: 'void_vortex', x: cx, y: cy, radius: count >= 2 ? 34 : 28, vie: 1.25, vieMax: 1.25, visualOnly: true });
           return;
         }
         if (hasLight && count <= 2) {
           SFX.chainZap();
-          enemyHazards.push({ kind: 'pyro_meteor', x: cx, y: cy, radius: 24, vie: 0.75, vieMax: 0.75 });
+          enemyHazards.push({ kind: 'pyro_meteor', x: cx, y: cy, radius: 24, vie: 0.75, vieMax: 0.75, visualOnly: true });
           return;
         }
         if (hasPoison && count === 1) {
           SFX.arrowShoot();
-          enemyHazards.push({ kind: 'swamp_acid', x: cx, y: cy, radius: 24, vie: 0.9, vieMax: 0.9 });
+          enemyHazards.push({ kind: 'swamp_acid', x: cx, y: cy, radius: 24, vie: 0.9, vieMax: 0.9, visualOnly: true });
           return;
         }
 
@@ -2827,7 +2827,8 @@
             damage,
             color: mainCol,
             core: hasAntigrav ? '#ebd4ff' : hotCol,
-            life: 2.0
+            life: 2.0,
+            visualOnly: true
           });
         }
       }
@@ -2846,22 +2847,41 @@
         } else if (m.t === 'st' && rival) {
           rival.netX = m.x;
           rival.netY = m.y;
+          rival.netVx = m.vx || 0;
+          rival.netVy = m.vy || 0;
           rival.netZ = m.z || 0;
           rival.facing = m.f;
           rival.isMoving = !!m.m;
           rival.walkAnim = m.wa || 0;
-          rival.hp = m.hp;
-          rival.maxHp = m.maxHp || 160;
+          if (!rival._optHpUntil || totalAnimTime > rival._optHpUntil || m.hp < rival.hp) {
+            rival.hp = m.hp;
+          }
+          rival.maxHp = m.maxHp || 240;
           rival.activeSpellIdx = m.sp || 0;
           rival.burnTimer = m.brn ? 0.5 : 0;
           rival.freezeTimer = m.frz ? 0.5 : 0;
         } else if (m.t === 'dash' && rival) {
           SFX.dash();
+          rival.netX = m.x;
+          rival.netY = m.y;
+          rival.netVx = m.vx || 0;
+          rival.netVy = m.vy || 0;
           dashGhosts.push({ x: m.x, y: m.y, facing: m.f, isRival: true, vie: 0.2, vieMax: 0.2 });
         } else if (m.t === 'cast') {
           spawnRemoteRivalCast(m);
         } else if (m.t === 'dmg' && gameMode === '1v1' && pvpMode === 'online' && gameState === 'jeu') {
-          hurtPlayer(clamp(Math.round(m.amt || 10), 1, 26));
+          if (player.dashTimer <= 0 && (!player._pvpDmgGrace || totalAnimTime >= player._pvpDmgGrace)) {
+            player._pvpDmgGrace = totalAnimTime + 0.14;
+            const dVal = clamp(Math.round(m.amt || 10), 2, 28);
+            player.hp = Math.max(0, player.hp - dVal);
+            player.invulnTimer = 0.16;
+            comboCount = 0; comboTimer = 0;
+            addScreenShake(2.2);
+            SFX.playerHurt();
+            spawnDamageNumber(player.x, player.y - 16, dVal, '#ff7878');
+            pvpSyncAccum = 1;
+            if (player.hp <= 0) killPlayer();
+          }
         } else if (m.t === 'dead' && gameMode === '1v1' && pvpMode === 'online' && gameState === 'jeu') {
           if (rival) { rival.hp = 0; rival.dead = true; }
           winDuel();
@@ -3112,7 +3132,7 @@
 
         SFX.dash();
         if (gameMode === '1v1' && pvpMode === 'online') {
-          PvPNet.broadcast({ t: 'dash', x: Math.round(player.x), y: Math.round(player.y), f: player.facing });
+          PvPNet.broadcast({ t: 'dash', x: Math.round(player.x), y: Math.round(player.y), vx: Math.round(player.dashVx), vy: Math.round(player.dashVy), f: player.facing });
         }
         for (let i = 0; i < 10; i++) {
           const ang = randRange(0, Math.PI * 2);
@@ -6595,12 +6615,15 @@
 
         sk.hitFlashTimer = 0.09;
         spawnDamageNumber(sk.x, sk.y - (sk.kind === 'boss' || sk.kind === 'colosse' ? 18 : 14) - sk.z, Math.round(amount), numberColor);
-        // En 1V1 en ligne, transmet les dégâts des sorts de zone / hitscan / uniques au rival distant !
+        // En 1V1 en ligne, le tireur fait autorité : baisse optimiste locale + envoi immédiat '{ t: dmg }' !
         if (sk.kind === 'rival' && pvpMode === 'online') {
           const nowHit = totalAnimTime;
-          if (!sk._lastNetDmgAt || nowHit - sk._lastNetDmgAt >= 0.22) {
+          if (!sk._lastNetDmgAt || nowHit - sk._lastNetDmgAt >= 0.14) {
             sk._lastNetDmgAt = nowHit;
-            PvPNet.broadcast({ t: 'dmg', amt: clamp(Math.round(amount * 0.65), 2, 24) });
+            const netAmt = clamp(Math.round(amount * 0.72), 4, 28);
+            sk.hp = Math.max(1, sk.hp - netAmt);
+            sk._optHpUntil = nowHit + 0.45;
+            PvPNet.broadcast({ t: 'dmg', amt: netAmt });
           }
           return;
         }
@@ -6988,7 +7011,7 @@
                 const a = randRange(0, Math.PI * 2);
                 spawnParticle(hz.x, hz.y, Math.cos(a) * randRange(25, 85), Math.sin(a) * randRange(15, 55) - 12, 0.35, p % 2 === 0 ? '#ff4818' : '#ffd56a', 2, 100);
               }
-              if (Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.radius + 3 && player.invulnTimer <= 0) {
+              if (!hz.visualOnly && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.radius + 3 && player.invulnTimer <= 0) {
                 hurtPlayer(16);
               }
             } else if (hz.kind === 'necro_curse') {
@@ -6997,7 +7020,7 @@
                 const a = randRange(0, Math.PI * 2);
                 spawnParticle(hz.x, hz.y, Math.cos(a) * 55, Math.sin(a) * 35 - 15, 0.32, '#ff44cc', 2, 0);
               }
-              if (Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.radius + 3 && player.invulnTimer <= 0) {
+              if (!hz.visualOnly && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.radius + 3 && player.invulnTimer <= 0) {
                 hurtPlayer(15);
               }
             } else if (hz.kind === 'void_vortex') {
@@ -7007,7 +7030,7 @@
                 const a = randRange(0, Math.PI * 2);
                 spawnParticle(hz.x, hz.y, Math.cos(a) * 75, Math.sin(a) * 75, 0.35, '#4ae3ff', 2, 0);
               }
-              if (Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.radius && player.invulnTimer <= 0) {
+              if (!hz.visualOnly && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.radius && player.invulnTimer <= 0) {
                 hurtPlayer(16);
               }
             } else if (hz.kind === 'frost_nova') {
@@ -7037,7 +7060,7 @@
                 const a = randRange(0, Math.PI * 2);
                 spawnParticle(hz.x, hz.y, Math.cos(a) * randRange(24, 72), Math.sin(a) * randRange(16, 48) - 8, 0.42, p % 2 === 0 ? '#9aff33' : '#52c428', 2, 60);
               }
-              if (Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.radius + 3 && player.invulnTimer <= 0) {
+              if (!hz.visualOnly && Math.hypot(player.x - hz.x, player.y - hz.y) <= hz.radius + 3 && player.invulnTimer <= 0) {
                 hurtPlayer(15);
               }
             }
@@ -7308,6 +7331,8 @@
 
           player.isMoving = (moveX !== 0 || moveY !== 0);
           if (player.isMoving) {
+            player.lastVx = moveX * player.speed;
+            player.lastVy = moveY * player.speed;
             player.x += moveX * player.speed * dt;
             player.y += moveY * player.speed * dt;
             player.walkAnim += dt * 8.5;
@@ -7322,6 +7347,8 @@
               spawnParticle(player.x + randRange(-2.5, 2.5), player.y - 1, -moveX * randRange(6, 15) + randRange(-5, 5), -randRange(4, 12), randRange(0.24, 0.36), Math.random() < 0.5 ? '#62ab55' : '#36702f', Math.random() < 0.7 ? 1 : 2, 0);
             }
           } else {
+            player.lastVx = 0;
+            player.lastVy = 0;
             player.walkAnim = 0;
             player.dustTimer = 0;
           }
@@ -7451,21 +7478,35 @@
         } else if (gameMode === '1v1') {
           if (pvpMode === 'online') {
             if (rival && !rival.dead) {
-              const sm = Math.min(1, dt * 16);
-              rival.x += (rival.netX - rival.x) * sm;
-              rival.y += (rival.netY - rival.y) * sm;
-              rival.z += (rival.netZ - rival.z) * sm;
+              // Extrapolation de vitesse + lissage rapide (supprime le décalage visuel !)
+              rival.netX = clamp(rival.netX + (rival.netVx || 0) * dt, BORDER + 5, WORLD_W - BORDER - 5);
+              rival.netY = clamp(rival.netY + (rival.netVy || 0) * dt, BORDER + 7, WORLD_H - BORDER - 3);
+              const errDist = Math.hypot(rival.netX - rival.x, rival.netY - rival.y);
+              if (errDist > 42) {
+                rival.x = rival.netX;
+                rival.y = rival.netY;
+              } else {
+                const sm = Math.min(1, dt * 22);
+                rival.x += (rival.netX - rival.x) * sm;
+                rival.y += (rival.netY - rival.y) * sm;
+              }
+              rival.z += (rival.netZ - rival.z) * Math.min(1, dt * 22);
               if (rival.hitFlashTimer > 0) rival.hitFlashTimer -= dt;
               if (rival.burnTimer > 0) rival.burnTimer -= dt;
               if (rival.freezeTimer > 0) rival.freezeTimer -= dt;
             }
             pvpSyncAccum += dt;
-            if (pvpSyncAccum >= 0.05) {
+            const sendInterval = (player.isMoving || player.dashTimer > 0) ? 0.04 : 0.14;
+            if (pvpSyncAccum >= sendInterval) {
               pvpSyncAccum = 0;
+              const svx = player.dashTimer > 0 ? Math.round(player.dashVx) : Math.round(player.lastVx || 0);
+              const svy = player.dashTimer > 0 ? Math.round(player.dashVy) : Math.round(player.lastVy || 0);
               PvPNet.broadcast({
                 t: 'st',
                 x: Math.round(player.x),
                 y: Math.round(player.y),
+                vx: svx,
+                vy: svy,
                 z: Math.round(player.z || 0),
                 f: player.facing,
                 m: player.isMoving ? 1 : 0,
@@ -7656,7 +7697,7 @@
               }
             }
           }
-          if (!removeEp && player.invulnTimer <= 0 && distToVerticalSegment(ep.x, ep.y, player.x, player.y - 12, player.y - 2) < 4.5 + ep.radius) {
+          if (!removeEp && !ep.visualOnly && player.invulnTimer <= 0 && distToVerticalSegment(ep.x, ep.y, player.x, player.y - 12, player.y - 2) < 4.5 + ep.radius) {
             removeEp = true;
             hurtPlayer(ep.damage);
             if (gameState !== 'jeu') return;
