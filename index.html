@@ -2764,54 +2764,85 @@
         const cy = typeof m.cy === 'number' ? m.cy : clamp(m.sy + (m.dy || 0) * 90, BORDER + 12, WORLD_H - BORDER - 12);
 
         if (m.isUnique) {
-          SFX.chainZap();
+          const u = UNIQUE_SPELLS[m.uIdx || 0] || UNIQUE_SPELLS[0];
+          const uCfg = { key: 'u' + (m.uIdx || 0), count: 1, isUnique: true, uniqueIdx: m.uIdx || 0, name: u.name, colorMain: u.colorMain, colorHot: u.colorHot, colors: [u.colorMain, u.colorHot] };
           if (m.uIdx === 0) {
-            enemyHazards.push({ kind: 'necro_curse', x: cx, y: cy, radius: 34, vie: 0.75, vieMax: 0.75, visualOnly: true });
+            SFX.chainZap();
+            addScreenShake(2.2);
+            for (let g = 0; g < 4; g++) {
+              const f = g / 4;
+              dashGhosts.push({ x: rival.x + (cx - rival.x) * f, y: rival.y + (cy - rival.y) * f, facing: rival.facing, isRival: true, vie: 0.28 + g * 0.05, vieMax: 0.45 });
+            }
+            spawnAlchemyZone('judgement_cut', cx, cy, 0, 0, uCfg);
+            alchemyZones[alchemyZones.length - 1].visualOnly = true;
           } else if (m.uIdx === 1) {
-            for (let s = -2; s <= 2; s++) {
-              const a = baseAng + s * 0.14;
-              enemyProjectiles.push({ x: m.sx, y: m.sy, vx: Math.cos(a) * 185, vy: Math.sin(a) * 185, radius: 3, damage: 12, color: '#ffd56a', core: '#ffffff', life: 1.8, visualOnly: true });
+            SFX.synergy();
+            addScreenShake(1.5);
+            const perpX = -Math.sin(baseAng), perpY = Math.cos(baseAng);
+            for (let g = -3; g <= 3; g++) {
+              const back = 14 + Math.abs(g) * 3;
+              const px = rival.x - Math.cos(baseAng) * back + perpX * (g * 12);
+              const py = rival.y - 14 - Math.sin(baseAng) * back + perpY * (g * 12);
+              spawnAlchemyZone('babylon_gate', px, py, Math.cos(baseAng), Math.sin(baseAng), uCfg);
+              const gate = alchemyZones[alchemyZones.length - 1];
+              gate.tickTimer = Math.random() * 0.26;
+              gate.gateSeed = g + 3;
+              gate.visualOnly = true;
             }
           } else {
-            enemyHazards.push({ kind: 'void_vortex', x: cx, y: cy, radius: 38, vie: 1.2, vieMax: 1.2, visualOnly: true });
+            SFX.implosion(true);
+            addScreenShake(2.6);
+            spawnAlchemyZone('void_domain', cx, cy, 0, 0, uCfg);
+            alchemyZones[alchemyZones.length - 1].visualOnly = true;
           }
           return;
         }
 
-        const arr = Array.isArray(m.fused) && m.fused.length > 0 ? m.fused : [0];
+        const arr = Array.isArray(m.fused) && m.fused.length > 0 ? m.fused.slice().sort((a, b) => a - b) : [0];
         const count = arr.length;
+        const key = arr.map((i) => i.toString(16)).join('');
         const hasFire = arr.includes(0), hasIce = arr.includes(1), hasWater = arr.includes(2);
         const hasLightning = arr.includes(3), hasAntigrav = arr.includes(4), hasBlackHole = arr.includes(5);
         const hasEarth = arr.includes(6), hasWind = arr.includes(7), hasPoison = arr.includes(8);
         const hasCrystal = arr.includes(9), hasNature = arr.includes(10), hasBone = arr.includes(11), hasLight = arr.includes(12);
-
-        if (hasBlackHole) {
-          SFX.bossSpawn();
-          enemyHazards.push({ kind: 'void_vortex', x: cx, y: cy, radius: count >= 2 ? 34 : 28, vie: 1.25, vieMax: 1.25, visualOnly: true });
-          return;
-        }
-        if (hasLight && count <= 2) {
-          SFX.chainZap();
-          enemyHazards.push({ kind: 'pyro_meteor', x: cx, y: cy, radius: 24, vie: 0.75, vieMax: 0.75, visualOnly: true });
-          return;
-        }
-        if (hasPoison && count === 1) {
-          SFX.arrowShoot();
-          enemyHazards.push({ kind: 'swamp_acid', x: cx, y: cy, radius: 24, vie: 0.9, vieMax: 0.9, visualOnly: true });
-          return;
-        }
-
-        let sumSpeed = 0, maxDmg = 0;
-        for (let i = 0; i < count; i++) {
-          const sp = SPELLS[arr[i]] || SPELLS[0];
-          sumSpeed += sp.speed;
-          if (sp.damage > maxDmg) maxDmg = sp.damage;
-        }
-        let speed = hasLightning ? Math.max(210, Math.round(sumSpeed / count)) : Math.round(sumSpeed / count);
-        if (hasWind) speed = Math.round(speed * 1.2);
-        const damage = Math.max(10, Math.round((maxDmg + (count - 1) * 5) * 0.65));
         const mainCol = (SPELLS[arr[count - 1]] || SPELLS[0]).colorMain;
         const hotCol = count >= 5 ? '#ffffff' : (SPELLS[arr[0]] || SPELLS[0]).colorHot;
+        const rCfg = {
+          key, count, name: getDynamicFusionName(arr), colorMain: mainCol, colorHot: hotCol,
+          colors: arr.map((i) => (SPELLS[i] || SPELLS[0]).colorMain),
+          hasFire, hasIce, hasWater, hasLightning, hasAntigrav, hasBlackHole, hasEarth, hasWind, hasPoison, hasCrystal, hasNature, hasBone, hasLight
+        };
+
+        const spawnVisZone = (kind, x, y, vx = 0, vy = 0) => {
+          spawnAlchemyZone(kind, x, y, vx, vy, rCfg);
+          if (alchemyZones.length > 0) alchemyZones[alchemyZones.length - 1].visualOnly = true;
+        };
+
+        if (key === '012345') { SFX.madeInHeaven(); spawnVisZone('big_bang', cx, cy); return; }
+        if (key === '045') { SFX.bossSpawn(); spawnVisZone('sun', cx, cy); return; }
+        if (key === '034') { SFX.bossSpawn(); spawnVisZone('magnetic_sun', cx, cy); return; }
+        if (key === '05') { SFX.implosion(true); spawnVisZone('supernova', cx, cy); return; }
+        if (key === '45') { SFX.implosion(true); spawnVisZone('singularity', cx, cy); return; }
+        if (key === '5c') { SFX.eclipse(); spawnVisZone('eclipse', cx, cy); return; }
+        if (key === '024') { SFX.bossSpawn(); spawnVisZone('meteor_shower', cx, cy); return; }
+        if (key === '023') { SFX.bossSpawn(); spawnVisZone('solar_hurricane', cx, cy); return; }
+        if (key === '025') { SFX.implosion(true); spawnVisZone('fiery_abyss', cx, cy); return; }
+        if (key === '15' || key === '125' || key === '145') { SFX.implosion(true); spawnVisZone('zero_absolu', cx, cy); return; }
+        if (key === '16') { SFX.hit(); spawnVisZone('ice_wall', cx, cy, m.dx || 1, m.dy || 0); return; }
+        if (key === '06') { SFX.antigravSlam(); spawnVisZone('lava', cx, cy); return; }
+        if (key === '7c') { SFX.chainZap(); laserSweeps.push({ sx: m.sx, sy: m.sy, angle: baseAng - 0.65, dir: 1, vie: 0.72, vieMax: 0.72, len: 185, color: '#fff6b3', hot: '#ffffff', visualOnly: true }); return; }
+        if (hasLight && count === 1) { SFX.chainZap(); solarBeams.push({ x: cx, y: cy, vie: 0.48, vieMax: 0.48, radius: 18, color: '#fff6b3' }); return; }
+        if (hasLightning && count === 1) { SFX.chainZap(); spawnLightningArc(m.sx, m.sy, cx, cy, '#ffe85c'); return; }
+        if (hasCrystal && count === 1) { SFX.synergy(); spawnVisZone('crystal', cx, cy); return; }
+        if (hasNature && count === 1) { SFX.hit(); spawnVisZone('brambles', cx, cy); return; }
+        if (hasBlackHole) { SFX.bossSpawn(); spawnVisZone('singularity', cx, cy); return; }
+        if (hasPoison && count === 1) { SFX.arrowShoot(); spawnVisZone('poison', cx, cy); return; }
+        if (hasWind && count >= 2) { SFX.arrowShoot(); spawnVisZone('tornado', cx, cy, (m.dx || 0) * 38, (m.dy || 0) * 38); return; }
+
+        let sumSpeed = 0;
+        for (let i = 0; i < count; i++) sumSpeed += (SPELLS[arr[i]] || SPELLS[0]).speed;
+        let speed = hasLightning ? Math.max(210, Math.round(sumSpeed / count)) : Math.round(sumSpeed / count);
+        if (hasWind) speed = Math.round(speed * 1.2);
 
         SFX.arrowShoot();
         let shotAngles = [0];
@@ -2824,7 +2855,7 @@
             x: m.sx, y: m.sy,
             vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
             radius: count >= 4 ? 5 : (hasWater || hasEarth || hasWind ? 4 : 3),
-            damage,
+            damage: 10,
             color: mainCol,
             core: hasAntigrav ? '#ebd4ff' : hotCol,
             life: 2.0,
@@ -2869,6 +2900,10 @@
           dashGhosts.push({ x: m.x, y: m.y, facing: m.f, isRival: true, vie: 0.2, vieMax: 0.2 });
         } else if (m.t === 'cast') {
           spawnRemoteRivalCast(m);
+        } else if (m.t === 'ult' && rival && gameMode === '1v1' && pvpMode === 'online' && gameState === 'jeu') {
+          SFX.madeInHeaven();
+          showBanner('RIVAL : MADE IN HEAVEN!', '#ff66c4', 2.2);
+          ultEffect = { elapsed: 0, total: 2.55, cx: rival.x, cy: rival.y - 6, detonated: false, visualOnly: true };
         } else if (m.t === 'dmg' && gameMode === '1v1' && pvpMode === 'online' && gameState === 'jeu') {
           if (player.dashTimer <= 0 && (!player._pvpDmgGrace || totalAnimTime >= player._pvpDmgGrace)) {
             player._pvpDmgGrace = totalAnimTime + 0.14;
@@ -3581,7 +3616,6 @@
           return;
         }
         if (gameState === 'arbre') {
-          const pt = clientToCanvas(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
           if (pt.y >= 154) { gameState = 'jeu'; syncCursorClass(); return; }
           for (let ni = 0; ni < SKILL_TREE_NODES.length; ni++) {
             const n = SKILL_TREE_NODES[ni];
@@ -3591,7 +3625,6 @@
           return;
         }
         if (gameState === 'carte_monde') {
-          const pt = clientToCanvas(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
           if (pt.y >= 156) { gameState = 'jeu'; syncCursorClass(); return; }
           for (let mi = 0; mi < STORY_MAPS.length; mi++) {
             const col = mi % 2, row = Math.floor(mi / 2);
@@ -3975,12 +4008,16 @@
         player.invulnTimer = Math.max(player.invulnTimer, 2.2);
         SFX.madeInHeaven();
         showBanner('MADE IN HEAVEN : BIG BANG!', '#ffffff', 2.4);
+        if (gameMode === '1v1' && pvpMode === 'online') {
+          PvPNet.broadcast({ t: 'ult' });
+        }
         ultEffect = {
           elapsed: 0,
           total: 2.55,
           cx: player.x,
           cy: player.y - 6,
-          detonated: false
+          detonated: false,
+          visualOnly: false
         };
       }
 
@@ -3988,9 +4025,14 @@
         if (!ultEffect) return;
         const u = ultEffect;
         u.elapsed += dt;
-        u.cx = player.x;
-        u.cy = player.y - 6;
-        const targets = getCombatTargets();
+        if (u.visualOnly && rival) {
+          u.cx = rival.x;
+          u.cy = rival.y - 6;
+        } else {
+          u.cx = player.x;
+          u.cy = player.y - 6;
+        }
+        const targets = u.visualOnly ? [] : getCombatTargets();
 
         // Phase 1 (0 -> 1.12s) : Accélération du temps + lignes cosmiques convergentes
         if (u.elapsed < 1.12) {
@@ -4278,9 +4320,10 @@
       }
 
       function updateAlchemyZones(dt) {
-        const targets = getCombatTargets();
+        const allCombatTargets = getCombatTargets();
         for (let i = alchemyZones.length - 1; i >= 0; i--) {
           const z = alchemyZones[i];
+          const targets = z.visualOnly ? [] : allCombatTargets;
           const cfg = z.cfg;
           activeDmgCfg = cfg;
           z.vie -= dt;
@@ -5239,15 +5282,17 @@
                 const d = Math.hypot(sk.x - z.x, (sk.y - 7 - sk.z) - z.y);
                 if (d < bestD) { bestD = d; best = sk; }
               }
-              const sa = best
-                ? Math.atan2((best.y - 7 - best.z) - z.y, best.x - z.x) + randRange(-0.05, 0.05)
-                : Math.atan2(z.vy, z.vx) + randRange(-0.08, 0.08);
+              const sa = z.visualOnly
+                ? Math.atan2((player.y - 7) - z.y, player.x - z.x) + randRange(-0.06, 0.06)
+                : (best
+                  ? Math.atan2((best.y - 7 - best.z) - z.y, best.x - z.x) + randRange(-0.05, 0.05)
+                  : Math.atan2(z.vy, z.vx) + randRange(-0.08, 0.08));
               const types = ['sword', 'spear', 'axe', 'chain'];
               const wType = types[(z.gateSeed + frameCount) % types.length];
               const spd = wType === 'spear' ? 295 : 268;
               projectiles.push({
                 x: z.x + Math.cos(sa) * 4, y: z.y + Math.sin(sa) * 4, vx: Math.cos(sa) * spd, vy: Math.sin(sa) * spd, dirX: Math.cos(sa), dirY: Math.sin(sa),
-                isSword: true, weaponType: wType,
+                isSword: true, weaponType: wType, visualOnly: !!z.visualOnly,
                 cfg: { ...z.cfg, damage: wType === 'axe' ? 19 : 16, radius: 4, colorMain: '#ffd56a', colorHot: '#fff6b3', colors: ['#ffd56a', '#ffffff'] },
                 life: 1.4, pierceLeft: wType === 'spear' ? 3 : 2, hitIds: new Set()
               });
@@ -7642,7 +7687,7 @@
             }
           }
 
-          if (!removeProj && !cfg.hasBlackHole) {
+          if (!removeProj && !cfg.hasBlackHole && !pr.visualOnly) {
             const targets = getCombatTargets();
             for (let j = 0; j < targets.length; j++) {
               const sk = targets[j];
